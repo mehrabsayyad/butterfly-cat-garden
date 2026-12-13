@@ -478,6 +478,9 @@ applyCollection(null);
 syncPopulation();
 setTimeout(()=>say(hasCollection?'میو! خوش اومدی':'میو!'),900);
 setInterval(()=>{ if(!paused) syncPopulation(); },4000);
+/* a visible sign of life even before/without the Electron init payload */
+setTimeout(()=>{ if(!butterflies.length) syncPopulation(); },1200);
+addEventListener('resize',()=>applyBounds(null));
 
 if(window.mateAPI){
   window.mateAPI.onInit(initFromPayload);
@@ -489,8 +492,6 @@ if(window.mateAPI){
     else if(cmd.action==='pet') petCat();
   });
   window.mateAPI.ready();
-} else {
-  addEventListener('resize',()=>applyBounds(null));
 }
 
 /* ---------- main loop ---------- */

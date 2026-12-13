@@ -62,9 +62,13 @@ function trayIcon() {
     const p = path.join(app.getPath('userData'), 'tray-icon.png');
     fs.writeFileSync(p, makeTrayIconPng(32));
     const img = nativeImage.createFromPath(p);
-    if (!img.isEmpty()) return img;
-  } catch (e) { /* fall through */ }
-  return nativeImage.createEmpty();
+    if (img && !img.isEmpty()) return img;
+  } catch (e) { /* fall through to embedded buffer */ }
+  try {
+    const img = nativeImage.createFromBuffer(makeTrayIconPng(32));
+    if (img && !img.isEmpty()) return img;
+  } catch (e) { /* last resort below */ }
+  return nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==');
 }
 
 function candidatePaths() {
@@ -177,6 +181,16 @@ function createWindow() {
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.setIgnoreMouseEvents(true, { forward: true });
+  win.webContents.on('render-process-gone', (_e, details) => {
+    try {
+      dialog.showErrorBox('Butterfly Garden Mate', 'صفحه‌ی پروانه‌ها کرش کرد (' + (details && details.reason ? details.reason : 'نامشخص') + ').\n\nبرنامه را یک‌بار دیگر اجرا کن؛ اگر باز هم تکرار شد، فایل exe را دوباره از Actions دانلود کن.');
+    } catch (_) {}
+  });
+  win.webContents.on('did-fail-load', (_e, code, desc) => {
+    try {
+      dialog.showErrorBox('Butterfly Garden Mate', 'صفحه بارگذاری نشد (' + code + ' ' + desc + ').\n\nفایل exe خراب دانلود شده؛ دوباره از Actions دانلودش کن.');
+    } catch (_) {}
+  });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => { win.showInactive(); });
   win.webContents.on('did-finish-load', () => sendInit());
@@ -206,12 +220,18 @@ if (!gotLock) {
 } else {
   app.on('second-instance', () => { if (tray) tray.displayBalloon({ title: 'Butterfly Garden Mate', content: 'قبلاً باز شده — از همین آیکون مدیریت می‌شود.' }); });
   app.whenReady().then(() => {
-    currentCollection = readCollection();
-    createWindow();
-    tray = new Tray(trayIcon());
-    tray.setToolTip('پروانه‌های باغ — روی دسکتاپ');
-    tray.on('click', () => { hidden = !hidden; applyVisibility(); buildTrayMenu(); });
-    buildTrayMenu();
+    try {
+      currentCollection = readCollection();
+      tray = new Tray(trayIcon());
+      tray.setToolTip('پروانه‌های باغ — روی دسکتاپ');
+      tray.on('click', () => { hidden = !hidden; applyVisibility(); buildTrayMenu(); });
+      buildTrayMenu();
+      createWindow();
+    } catch (e) {
+      try {
+        dialog.showErrorBox('Butterfly Garden Mate', 'برنامه نتوانست شروع شود:\n\n' + (e && e.message ? e.message : String(e)) + '\n\nاگر پروانه‌ها را نمی‌بینی، مطمئن شو برنامه آنتی‌ویروس فایل را مسدود نکرده باشد و یک‌بار دیگر اجرا کن.');
+      } catch (_) {}
+    }
     screen.on('display-metrics-changed', () => {
       if (!win || win.isDestroyed()) return;
       const b = screen.getPrimaryDisplay().bounds;
