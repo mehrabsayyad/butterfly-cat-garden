@@ -2,10 +2,15 @@
   "name": "butterfly-garden-mate",
   "version": "1.0.0",
   "description": "Desktop mate: butterflies from your garden fly over the Windows desktop",
+  "author": "Butterfly Garden",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mehrabsayyad/butterfly-cat-garden.git"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable --x64",
+    "dist": "electron-builder --win portable --x64 --publish never",
     "pack": "electron-builder --dir"
   },
   "devDependencies": {
