@@ -57,6 +57,9 @@ function makeTrayIconPng(size) {
     pngChunk('IEND', Buffer.alloc(0))
   ]);
 }
+function trayAlive() {
+  try { return !!(tray && !tray.isDestroyed()); } catch (e) { return false; }
+}
 function trayIcon() {
   try {
     const p = path.join(app.getPath('userData'), 'tray-icon.png');
@@ -69,6 +72,19 @@ function trayIcon() {
     if (img && !img.isEmpty()) return img;
   } catch (e) { /* last resort below */ }
   return nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==');
+}
+function ensureTray() {
+  if (trayAlive()) return tray;
+  try {
+    tray = new Tray(trayIcon());
+    tray.setToolTip('پروانه‌های باغ — روی دسکتاپ');
+    tray.on('click', () => { hidden = !hidden; applyVisibility(); buildTrayMenu(); });
+    buildTrayMenu();
+    return tray;
+  } catch (e) {
+    tray = null;
+    return null;
+  }
 }
 
 function candidatePaths() {
@@ -120,7 +136,7 @@ function buildTrayMenu() {
     { type: 'separator' },
     { label: 'خروج', click: () => app.quit() }
   ];
-  if (tray) tray.setContextMenu(Menu.buildFromTemplate(items));
+  if (trayAlive()) tray.setContextMenu(Menu.buildFromTemplate(items));
 }
 function applyVisibility() {
   if (!win || win.isDestroyed()) return;
@@ -138,7 +154,7 @@ async function importCollectionDialog() {
     if (!data || !Array.isArray(data.species)) throw new Error('bad file');
     saveCollection(data);
     sendToRenderer('mate:collection', data);
-    if (tray) tray.displayBalloon({ title: 'کالکشن بارگذاری شد', content: 'پروانه‌های باغ ' + data.species.length + ' گونه روی دسکتاپ پرواز می‌کنن.' });
+    if (trayAlive()) tray.displayBalloon({ title: 'کالکشن بارگذاری شد', content: 'پروانه‌های باغ ' + data.species.length + ' گونه روی دسکتاپ پرواز می‌کنن.' });
   } catch (e) {
     dialog.showErrorBox('خطا', 'این فایل کالکشن معتبر نیست. فایل garden-collection.json دانلودشده از باغ را انتخاب کن.');
   }
@@ -218,14 +234,25 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => { if (tray) tray.displayBalloon({ title: 'Butterfly Garden Mate', content: 'قبلاً باز شده — از همین آیکون مدیریت می‌شود.' }); });
+  process.on('uncaughtException', (err) => {
+    try {
+      dialog.showErrorBox('Butterfly Garden Mate', 'خطایی رخ داد ولی برنامه ادامه می‌ده:\n\n' + (err && err.message ? err.message : String(err)));
+    } catch (_) {}
+    try { ensureTray(); } catch (_) {}
+  });
+  process.on('unhandledRejection', (err) => {
+    try {
+      dialog.showErrorBox('Butterfly Garden Mate', 'خطایی رخ داد ولی برنامه ادامه می‌ده:\n\n' + (err && err.message ? err.message : String(err)));
+    } catch (_) {}
+  });
+  app.on('second-instance', () => {
+    try { if (trayAlive()) tray.displayBalloon({ title: 'Butterfly Garden Mate', content: 'قبلاً باز شده — از همین آیکون مدیریت می‌شود.' }); } catch (e) {}
+    if (win && !win.isDestroyed()) { hidden = false; applyVisibility(); }
+  });
   app.whenReady().then(() => {
     try {
       currentCollection = readCollection();
-      tray = new Tray(trayIcon());
-      tray.setToolTip('پروانه‌های باغ — روی دسکتاپ');
-      tray.on('click', () => { hidden = !hidden; applyVisibility(); buildTrayMenu(); });
-      buildTrayMenu();
+      ensureTray();
       createWindow();
     } catch (e) {
       try {
@@ -244,5 +271,5 @@ if (!gotLock) {
     powerMonitor.on('unlock-screen', () => { if (!hidden) applyVisibility(); });
   });
   app.on('window-all-closed', () => { /* tray app stays running */ });
-  app.on('before-quit', () => { if (tray) tray.destroy(); });
+  app.on('before-quit', () => { try { if (trayAlive()) tray.destroy(); } catch (e) {} });
 }
