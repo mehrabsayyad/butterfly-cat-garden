@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 use tauri::image::Image;
@@ -10,9 +10,31 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_single_instance::init as single_instance_init;
 
 struct State {
-    collection: Mutex<Option<Value>>,
-    paused: Mutex<bool>,
-    visible: Mutex<bool>,
+    collection: Arc<Mutex<Option<Value>>>,
+    paused: Arc<Mutex<bool>>,
+    visible: Arc<Mutex<bool>>,
+}
+
+fn get_state(app: &AppHandle) -> State {
+    let s = app.state::<State>();
+    State {
+        collection: Arc::clone(&s.collection),
+        paused: Arc::clone(&s.paused),
+        visible: Arc::clone(&s.visible),
+    }
+}
+
+fn lock_bool(m: &Arc<Mutex<bool>>, fallback: bool) -> bool {
+    match m.lock() {
+        Ok(g) => *g,
+        Err(_) => fallback,
+    }
+}
+
+fn set_bool(m: &Arc<Mutex<bool>>, v: bool) {
+    if let Ok(mut g) = m.lock() {
+        *g = v;
+    }
 }
 
 fn data_dir(app: &AppHandle) -> Option<PathBuf> {
@@ -70,9 +92,8 @@ fn emit_collection(app: &AppHandle, data: Option<&Value>) {
 }
 
 fn set_visible(app: &AppHandle, visible: bool) {
-    if let Ok(mut g) = app.state::<State>().visible.lock() {
-        *g = visible;
-    }
+    let st = get_state(app);
+    set_bool(&st.visible, visible);
     if let Some(w) = app.get_webview_window("main") {
         if visible {
             let _ = w.show();
@@ -83,9 +104,8 @@ fn set_visible(app: &AppHandle, visible: bool) {
 }
 
 fn set_paused(app: &AppHandle, paused: bool) {
-    if let Ok(mut g) = app.state::<State>().paused.lock() {
-        *g = paused;
-    }
+    let st = get_state(app);
+    set_bool(&st.paused, paused);
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.emit("mate:command", json!({"action": "pause", "value": paused}));
     }
@@ -100,8 +120,11 @@ fn import_collection(app: &AppHandle) {
             if let Ok(data) = serde_json::from_str::<Value>(&text) {
                 if data.get("species").and_then(|s| s.as_array()).is_some() {
                     save_collection(app, &data);
-                    if let Ok(mut g) = app.state::<State>().collection.lock() {
-                        *g = Some(data.clone());
+                    {
+                        let st = get_state(app);
+                        if let Ok(mut g) = st.collection.lock() {
+                            *g = Some(data.clone());
+                        }
                     }
                     emit_collection(app, Some(&data));
                     return;
@@ -118,8 +141,8 @@ fn import_collection(app: &AppHandle) {
 
 fn show_about(app: &AppHandle) {
     let n = {
-        let state = app.state::<State>();
-        match state.collection.lock() {
+        let st = get_state(app);
+        match st.collection.lock() {
             Ok(g) => g
                 .as_ref()
                 .and_then(|d| d.get("species"))
@@ -142,8 +165,11 @@ fn show_about(app: &AppHandle) {
 #[tauri::command]
 fn get_init(app: AppHandle) -> Value {
     let collection = read_collection(&app);
-    if let Ok(mut g) = app.state::<State>().collection.lock() {
-        *g = collection.clone();
+    {
+        let st = get_state(&app);
+        if let Ok(mut g) = st.collection.lock() {
+            *g = collection.clone();
+        }
     }
     json!({
         "collection": collection.unwrap_or_else(|| json!({"species": []}))
@@ -193,9 +219,9 @@ fn main() {
             set_visible(app, true);
         }))
         .manage(State {
-            collection: Mutex::new(None),
-            paused: Mutex::new(false),
-            visible: Mutex::new(true),
+            collection: Arc::new(Mutex::new(None)),
+            paused: Arc::new(Mutex::new(false)),
+            visible: Arc::new(Mutex::new(true)),
         })
         .invoke_handler(tauri::generate_handler![get_init])
         .setup(|app| {
@@ -246,13 +272,8 @@ fn main() {
                     "show" => set_visible(app, true),
                     "hide" => set_visible(app, false),
                     "pause" => {
-                        let cur = {
-                            let st = app.state::<State>();
-                            match st.paused.lock() {
-                                Ok(g) => *g,
-                                Err(_) => false,
-                            }
-                        };
+                        let st = get_state(app);
+                        let cur = lock_bool(&st.paused, false);
                         set_paused(app, !cur);
                     }
                     "spawn" => {
@@ -274,13 +295,8 @@ fn main() {
                     } = event
                     {
                         let app = tray.app_handle();
-                        let cur = {
-                            let st = app.state::<State>();
-                            match st.visible.lock() {
-                                Ok(g) => *g,
-                                Err(_) => true,
-                            }
-                        };
+                        let st = get_state(app);
+                        let cur = lock_bool(&st.visible, true);
                         set_visible(app, !cur);
                     }
                 })
