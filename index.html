@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>پناهگاه پروانه‌ها و گربه — باغی برای قدم‌زدن و کشف</title>
+<meta name="description" content="باغی آرام و زنده برای دوستداران گربه و پروانه: گل بکار، از گربه‌ات مراقبت کن و گونه‌های پروانه را کشف کن.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#3d2c53; --ink-soft:#6b5b84;
+    --pink:#ff7eb0; --pink-deep:#e7548c; --gold:#f6c453; --violet:#9b7ede;
+    --glass:rgba(255,255,255,.66); --glass-line:rgba(255,255,255,.85);
+    --card-shadow:0 24px 60px rgba(90,50,140,.28);
+    --hf1:#a8ddb5; --hf2:#7cc98f; --hm1:#8fd69e; --hm2:#5cb877; --hn1:#67c682; --hn2:#3da35e;
+    --fur:#f5a65b; --fur2:#f7ac5f; --belly:#ffdfae; --stripe:#d97e2e;
+  }
+  html,body{height:100%}
+  body{
+    font-family:'Vazirmatn',Tahoma,sans-serif; color:var(--ink); overflow:hidden;
+    background:linear-gradient(180deg,#bfe6ff 0%,#d9efff 34%,#ffe3ee 62%,#ffd9e4 100%);
+    transition:background 1.2s ease;
+  }
+  /* seasons (day) */
+  body[data-season="summer"]{background:linear-gradient(180deg,#8fd8ff 0%,#c4efff 35%,#ffe9c4 68%,#ffd9a8 100%);
+    --hf1:#9ed67f;--hf2:#6dbf57;--hm1:#7ecb63;--hm2:#4cab45;--hn1:#57b84f;--hn2:#2f8a3e}
+  body[data-season="autumn"]{background:linear-gradient(180deg,#ffd9a8 0%,#ffcf9e 30%,#ffb3a0 62%,#ff9e9e 100%);
+    --hf1:#f0b26b;--hf2:#dd9250;--hm1:#e59a54;--hm2:#c97b3d;--hn1:#d98a48;--hn2:#a8642e}
+  body[data-season="winter"]{background:linear-gradient(180deg,#cfe4f7 0%,#e6f0fa 38%,#f2f6fb 68%,#ffffff 100%);
+    --hf1:#eef4fa;--hf2:#dde9f4;--hm1:#f4f9fd;--hm2:#e4eef8;--hn1:#ffffff;--hn2:#eaf2fa;--ink-soft:#5f7086}
+  /* dusk */
+  body[data-mode="dusk"]{background:linear-gradient(180deg,#5a4a8a 0%,#b45a7d 42%,#ff9e7a 72%,#ffc65c 100%);
+    --ink:#fff4e8;--ink-soft:#f3cdb8;--glass:rgba(70,40,90,.5);--glass-line:rgba(255,180,150,.4);--card-shadow:0 24px 60px rgba(40,10,40,.5)}
+  /* night */
+  body[data-mode="night"]{
+    background:linear-gradient(180deg,#1a1035 0%,#32205e 38%,#5a3a75 68%,#8a4a72 100%);
+    --ink:#f3ecff; --ink-soft:#cbbde8; --hf1:#3d2b63;--hf2:#2c1f4d;--hm1:#2e2150;--hm2:#20163c;--hn1:#241a44;--hn2:#171232;
+    --glass:rgba(38,24,70,.58); --glass-line:rgba(180,150,255,.35); --card-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  #scene{position:fixed;inset:0;overflow:hidden;cursor:pointer}
+  body.zen header,body.zen #bottomNav,body.zen #careRail,body.zen #hint,body.zen #statChips{opacity:0;pointer-events:none;transform:translateY(10px)}
+  header,#bottomNav,#careRail,#hint,#statChips{transition:opacity .6s ease,transform .6s ease}
+
+  /* sky */
+  .sun,.moon{position:absolute;top:8%;left:8%;width:92px;height:92px;border-radius:50%;z-index:1;transition:all 1.2s ease}
+  .sun{background:radial-gradient(circle at 38% 35%,#fff6c9,#ffd76e 55%,#ffb84d);box-shadow:0 0 70px 24px rgba(255,214,100,.55)}
+  body[data-mode="dusk"] .sun{top:44%;left:12%;background:radial-gradient(circle at 38% 35%,#ffe9c9,#ff9e5e 60%,#ff7e5e);box-shadow:0 0 80px 30px rgba(255,150,90,.6)}
+  .moon{background:radial-gradient(circle at 62% 38%,#fff,#d9d4f2 60%,#b9b0dd);box-shadow:0 0 50px 12px rgba(200,190,255,.4);opacity:0;transform:translateY(20px) scale(.8)}
+  body[data-mode="night"] .sun{opacity:0;transform:translateY(-30px) scale(.8)}
+  body[data-mode="night"] .moon{opacity:1;transform:none}
+  .cloud{position:absolute;background:rgba(255,255,255,.85);border-radius:999px;z-index:1;animation:drift linear infinite;transition:opacity 1s}
+  body[data-mode="night"] .cloud,body[data-mode="dusk"] .cloud{opacity:.3}
+  body[data-season="winter"] .cloud{opacity:.95}
+  @keyframes drift{from{transform:translateX(40px)}to{transform:translateX(-50vw)}}
+  .star{position:absolute;border-radius:50%;background:#fff;z-index:1;visibility:hidden;animation:twinkle 2.6s ease-in-out infinite}
+  body[data-mode="night"] .star{visibility:visible}
+  body[data-mode="dusk"] .star:nth-child(5n){visibility:visible}
+  @keyframes twinkle{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.25);opacity:1}}
+  .pollen{position:absolute;border-radius:50%;z-index:3;pointer-events:none;animation:floatUp linear infinite;opacity:.75}
+  @keyframes floatUp{0%{transform:translateY(0) translateX(0)}50%{transform:translateY(-46px) translateX(14px)}100%{transform:translateY(-92px) translateX(-6px)}}
+
+  /* seasonal falling particles */
+  .fxfall{position:absolute;z-index:3;pointer-events:none;top:-30px;animation:fallDown linear infinite}
+  @keyframes fallDown{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(108vh) rotate(340deg)}}
+  .fxfall.snow{background:#fff;border-radius:50%;opacity:.9}
+  .fxfall.leaf{border-radius:60% 0 60% 0}
+
+  /* Garden layers and planting beds. */
+  #scene{--trail-light:#cbb393;--trail-shadow:#9b866c;--meadow-grass:#a6b388;--cat-width:220px;--walk-bottom:90px;--plot-stem:#526940;--plot-leaf:#70884c}
+  body[data-season="autumn"] #scene{--trail-light:#ceaa7e;--trail-shadow:#967755;--meadow-grass:#bdac68;--plot-stem:#626638;--plot-leaf:#8d8952}
+  body[data-season="winter"] #scene{--trail-light:#d2d4c8;--trail-shadow:#a8b1a9;--meadow-grass:#8ba498;--plot-stem:#526b61;--plot-leaf:#7d9b84}
+  body[data-mode="dusk"] #scene{--trail-light:#aa8d7a;--trail-shadow:#776863;--meadow-grass:#96a980}
+  body[data-mode="night"] #scene{--trail-light:#69726b;--trail-shadow:#47564e;--meadow-grass:#597263;--plot-stem:#546b5a;--plot-leaf:#739079}
+  #landscape{position:absolute;inset:0;z-index:2;pointer-events:none}
+  #landscape svg{display:block;width:100%;height:100%}
+  #flowers,#bflies{position:absolute;inset:0;pointer-events:none}
+  .flower{position:absolute;z-index:5;pointer-events:none;transform-origin:bottom center}
+  .flower.pop{animation:flowerGrow .62s ease-out both}
+  @keyframes flowerGrow{from{opacity:0;transform:scale(.4,.15)}to{opacity:1;transform:none}}
+  body[data-mode="night"] .flower{filter:brightness(.72) saturate(.71)}
+  body[data-mode="dusk"] .flower{filter:brightness(.88) saturate(.89)}
+
+  /* butterflies */
+  .butterfly{position:absolute;top:0;left:0;z-index:8;border:0;background:none;cursor:pointer;will-change:transform;pointer-events:auto;animation:butterflyArrive .6s ease both}
+  .butterfly.leaving{animation:butterflyLeave .85s ease both;pointer-events:none}
+  @keyframes butterflyArrive{from{opacity:0}to{opacity:1}}
+  @keyframes butterflyLeave{from{opacity:1}to{opacity:0}}
+  .butterfly:focus-visible{outline:2px solid #fff9df;outline-offset:3px;border-radius:50%}
+  .butterfly-art{display:block;max-width:100%;margin-inline:auto}
+  .butterfly .butterfly-art{filter:drop-shadow(0 2px 2px #22251b40);pointer-events:none}
+  .butterfly-art.in-flight .bf-wing{transform-box:view-box;transform-origin:60px 49px;animation:wingbeat var(--wingbeat,.19s) var(--wingdelay,0ms) ease-in-out infinite}
+  .butterfly-art.in-flight .bf-right{animation-name:wingbeatRight}
+  .butterfly.gliding .bf-wing{animation:none;transform:scaleX(.91)}
+  @keyframes wingbeat{0%,100%{transform:scaleX(1)}43%{transform:scaleX(.21) skewY(7deg)}64%{transform:scaleX(.39)}}
+  @keyframes wingbeatRight{0%,100%{transform:scaleX(.94)}39%{transform:scaleX(.28) skewY(-7deg)}65%{transform:scaleX(.43)}}
+
+  /* cat */
+  #catWrap{position:absolute;bottom:calc(var(--walk-bottom) - var(--cat-width) * .025);width:var(--cat-width);aspect-ratio:280 / 166;z-index:9;cursor:pointer;will-change:left}
+  #catWrap::before{content:"";position:absolute;left:27%;width:58%;height:13%;bottom:0;background:radial-gradient(ellipse,#26302569,transparent 73%);pointer-events:none}
+  #catFlip{position:relative;width:100%;height:100%;transition:transform .16s ease}
+  #catFlip.face-left{transform:scaleX(-1)}
+  .cat-art{display:block;overflow:visible}
+  .cat-torso{transform-box:fill-box;transform-origin:center bottom;animation:catBreathe 3.1s ease-in-out infinite}
+  @keyframes catBreathe{50%{transform:scaleY(1.025)}}
+  .cat-leg{transform-box:fill-box;transform-origin:50% 13%}
+  #catFlip.trotting{--gait:.37s}
+  #catFlip.walking .cat-leg{animation:catStep var(--gait,.56s) ease-in-out infinite}
+  #catFlip.walking .step-b{animation-delay:calc(var(--gait,.56s) * -.54)}
+  @keyframes catStep{0%,100%{transform:rotate(-9deg)}46%{transform:rotate(10deg)}70%{transform:rotate(3deg) translateY(-3px)}}
+  #catWrap.pouncing .cat-art{animation:pounce .5s ease-out}
+  @keyframes pounce{0%,100%{transform:none}20%{transform:translateY(3px) scaleY(.91)}52%{transform:translateY(-17px) rotate(-6deg)}76%{transform:translateY(-3px) rotate(2deg)}}
+  .cat-head{transform-box:view-box;transform-origin:198px 76px;transition:transform .32s ease}
+  #catWrap.watching:not(.sleeping) .cat-head{transform:rotate(-10deg) translateY(-2px)}
+  #catWrap.eating .cat-head{animation:eatBob .43s ease-in-out 3}
+  @keyframes eatBob{18%,84%{transform:translate(1px,18px) rotate(34deg)}49%{transform:translate(1px,15px) rotate(31deg)}}
+  #catWrap.leaning .cat-head{animation:petLean .65s ease-in-out}
+  @keyframes petLean{45%{transform:rotate(-9deg) translateY(-2px)}}
+  .cat-tail{transform-box:view-box;transform-origin:81px 107px;animation:tailWag 4.5s ease-in-out infinite}
+  @keyframes tailWag{0%,100%{transform:rotate(-3deg)}42%{transform:rotate(8deg)}65%{transform:rotate(3deg)}}
+  .cat-eye{transform-origin:center;transform-box:fill-box;animation:blink 5.8s infinite}
+  @keyframes blink{0%,86%,95%,100%{transform:scaleY(1)}89%,92%{transform:scaleY(.06)}}
+  .cat-lids,.cat-rest{display:none}
+  #catWrap.sleeping .cat-eye,#catWrap.sleeping .cat-standing{display:none}
+  #catWrap.sleeping .cat-lids,#catWrap.sleeping .cat-rest{display:initial}
+  #catWrap.sleeping .cat-art{transform:translateY(6px)}
+  #catWrap.sleeping .cat-head{transform:translate(-28px,37px) rotate(16deg)}
+  #catWrap.sleeping .cat-tail{animation-duration:7s}
+  #catBubble{position:absolute;top:-9px;right:4px;z-index:3;background:#fffff4;color:#45513a;font-weight:700;font-size:13px;
+    padding:6px 12px;border-radius:16px 16px 4px 16px;box-shadow:0 6px 16px rgba(35,49,26,.18);opacity:0;transform:translateY(5px);
+    transition:opacity .2s ease,transform .25s ease;pointer-events:none;white-space:nowrap}
+  #catBubble.show{opacity:1;transform:none}
+  #yarn{position:absolute;bottom:7vh;width:52px;height:52px;z-index:7;display:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+  #fishDish{position:absolute;bottom:6vh;width:74px;height:44px;z-index:7;display:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+
+  /* golden sparkle pickup */
+  .sparkle-pick{position:absolute;z-index:12;width:44px;height:44px;cursor:pointer;animation:sparkFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,200,80,.95))}
+  @keyframes sparkFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(18deg)}}
+
+  /* header */
+  header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+  .brand{display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(14px);border:1.5px solid var(--glass-line);
+    padding:7px 15px 7px 11px;border-radius:999px;box-shadow:0 10px 26px rgba(90,50,140,.18)}
+  .brand .ttl{font-weight:900;font-size:15px;line-height:1.15}
+  .brand .sub{font-size:11px;color:var(--ink-soft);font-weight:600}
+  .tools{display:flex;gap:7px}
+  .tool-btn{min-width:42px;height:42px;padding:0 10px;border-radius:999px;border:1.5px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);
+    display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 10px 26px rgba(90,50,140,.18);transition:transform .2s;color:var(--ink);font-family:inherit;font-weight:800;font-size:12px}
+  .tool-btn:active{transform:scale(.9)}
+  .tool-btn svg{width:20px;height:20px;flex:none}
+  #statChips{position:fixed;top:calc(66px + env(safe-area-inset-top));right:14px;z-index:19;display:flex;gap:7px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--glass);backdrop-filter:blur(12px);border:1.5px solid var(--glass-line);
+    padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:800;box-shadow:0 8px 20px rgba(90,50,140,.15)}
+  .chip svg{width:15px;height:15px}
+  .chip .n{color:var(--pink-deep)}
+  body[data-mode="night"] .chip .n{color:#ff9ec4}
+
+  /* care rail */
+  #careRail{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px}
+  .care-btn{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;box-shadow:0 10px 24px rgba(90,50,140,.2);
+    color:var(--ink);font-family:inherit;font-size:9.5px;font-weight:800;transition:transform .2s}
+  .care-btn svg{width:22px;height:22px}
+  .care-btn:active{transform:scale(.88)}
+  .care-btn.active{background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff;border-color:#ffb3cd}
+  .care-btn:disabled{opacity:.45}
+
+  /* bottom nav */
+  #bottomNav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;
+    display:flex;gap:4px;background:var(--glass);backdrop-filter:blur(16px);border:1.5px solid var(--glass-line);border-radius:999px;
+    padding:6px;box-shadow:0 16px 36px rgba(90,50,140,.25)}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:transparent;cursor:pointer;font-family:inherit;
+    color:var(--ink);font-size:10.5px;font-weight:800;padding:7px 16px;border-radius:999px;transition:all .25s}
+  .nav-btn svg{width:21px;height:21px}
+  .nav-btn.active{background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff;box-shadow:0 8px 20px rgba(231,84,140,.35)}
+  #hint{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;pointer-events:none;
+    background:var(--glass);backdrop-filter:blur(14px);border:1.5px solid var(--glass-line);border-radius:999px;
+    padding:8px 18px;font-size:12.5px;font-weight:600;color:var(--ink);box-shadow:0 10px 26px rgba(90,50,140,.18);
+    white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #toast{position:fixed;top:calc(112px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-16px);z-index:60;
+    background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff;font-weight:800;font-size:14px;padding:11px 24px;border-radius:999px;
+    box-shadow:0 16px 36px rgba(231,84,140,.45);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.34,1.5,.5,1);max-width:92vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #btnZenExit{position:fixed;top:calc(12px + env(safe-area-inset-top));left:14px;z-index:65;display:none}
+  body.zen #btnZenExit{display:flex}
+
+  /* sheets (bottom panels) */
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;transform:translateY(105%);transition:transform .5s cubic-bezier(.32,.9,.35,1);
+    display:flex;justify-content:center;pointer-events:none}
+  .sheet.show{transform:none;pointer-events:auto}
+  .sheet-card{background:linear-gradient(165deg,#fff,#fff0f6);border-radius:26px 26px 0 0;border:2px solid #ffd3e2;border-bottom:none;
+    box-shadow:0 -18px 50px rgba(90,50,140,.3);width:100%;max-width:640px;max-height:74vh;overflow-y:auto;padding:14px 22px calc(22px + env(safe-area-inset-bottom))}
+  body[data-mode="night"] .sheet-card,body[data-mode="dusk"] .sheet-card{background:linear-gradient(165deg,#3a2563,#2a1a4c);border-color:#6b4fae;color:#f3ecff}
+  .grab{width:48px;height:5px;border-radius:99px;background:#e8c8d8;margin:2px auto 12px}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .sheet-head h2{font-size:20px;font-weight:900}
+  .sheet-head .sub{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px}
+  .x-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--glass-line);background:var(--glass);color:var(--ink);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex:none}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;
+    padding:11px 24px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#ff8fb8,#e7548c);box-shadow:0 12px 26px rgba(231,84,140,.35);transition:transform .2s}
+  .btn:active{transform:scale(.94)}
+  .btn.gold{background:linear-gradient(135deg,#ffc65c,#f2993f);box-shadow:0 12px 26px rgba(242,153,63,.35)}
+  .btn.ghost{background:transparent;color:var(--pink-deep);box-shadow:none;border:2px solid #ffb3cd}
+  .btn:disabled{opacity:.5;pointer-events:none}
+  .btn svg{width:17px;height:17px}
+
+  /* stat bars */
+  .stat-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px;font-weight:700}
+  .stat-row .lbl{width:64px;flex:none;color:var(--ink-soft)}
+  .bar{flex:1;height:11px;border-radius:99px;background:rgba(160,120,200,.22);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;transition:width .8s ease}
+  .bar .fill-sat{background:linear-gradient(90deg,#ffc65c,#f2993f)}
+  .bar .fill-hap{background:linear-gradient(90deg,#ff8fb8,#e7548c)}
+  .bar .fill-ene{background:linear-gradient(90deg,#7cc8ff,#5c8ae7)}
+  .stat-row .val{width:36px;text-align:left;font-weight:800}
+
+  /* coat swatches */
+  .swatches{display:flex;gap:9px;margin:8px 0 4px}
+  .swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 -6px 10px rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.15);transition:all .2s}
+  .swatch.sel{border-color:#e7548c;transform:scale(1.12)}
+  .field-label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-soft);margin:16px 2px 4px}
+  .text-in{width:100%;font-family:inherit;font-size:15px;padding:11px 14px;border-radius:13px;border:2px solid #ffd3e2;background:rgba(255,255,255,.95);color:#3d2c53;outline:none}
+  .text-in:focus{border-color:#ff8fb8}
+  .cat-panel-top{display:flex;gap:16px;align-items:center}
+  .cat-avatar{width:104px;height:104px;flex:none;border-radius:26px;background:linear-gradient(160deg,#ffe3ee,#d9efff);display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #ffd3e2}
+  body[data-mode="night"] .cat-avatar{background:linear-gradient(160deg,#4a3578,#32205e)}
+  .cat-avatar svg{width:96px;height:92px}
+
+  /* species guide */
+  .guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px;margin-top:14px}
+  .species-card{border-radius:18px;padding:14px 10px 11px;text-align:center;cursor:pointer;border:2px solid #ffd3e2;background:rgba(255,255,255,.75);transition:transform .2s}
+  body[data-mode="night"] .species-card,body[data-mode="dusk"] .species-card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+  .species-card:active{transform:scale(.95)}
+  .species-card.unknown{cursor:default;opacity:.75}
+  .species-card .nm{font-weight:800;font-size:13px;margin-top:7px}
+  .species-card .rl{font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+  .badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:5px;color:#fff}
+  .badge.common{background:#57b878}.badge.uncommon{background:#5c8ae7}.badge.rare{background:#9b7ede}.badge.legendary{background:linear-gradient(135deg,#ffc65c,#f2993f)}
+  .badge.locked{background:#b9a8cc}
+
+  /* quests */
+  .quest{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:17px;border:2px solid #ffd3e2;background:rgba(255,255,255,.7);margin-top:11px}
+  body[data-mode="night"] .quest,body[data-mode="dusk"] .quest{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+  .quest .qicon{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f6c453 65%,#f2993f);box-shadow:0 8px 18px rgba(242,153,63,.35)}
+  .quest .qicon svg{width:23px;height:23px}
+  .quest .qmain{flex:1;min-width:0}
+  .quest .qt{font-weight:800;font-size:14px}
+  .quest .qd{font-size:12px;color:var(--ink-soft);font-weight:600}
+  .quest .qbar{height:8px;border-radius:99px;background:rgba(160,120,200,.22);margin-top:7px;overflow:hidden}
+  .quest .qbar>i{display:block;height:100%;background:linear-gradient(90deg,#7cc8ff,#57b878);border-radius:99px;transition:width .6s}
+  .claim-btn{flex:none;font-size:12px;padding:9px 16px}
+
+  /* species modal */
+  .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:rgba(46,28,80,.34);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .modal-card{background:linear-gradient(165deg,#fff,#fff0f6);border-radius:26px;border:2px solid #ffd3e2;box-shadow:var(--card-shadow);
+    max-width:400px;width:100%;padding:26px 24px;text-align:center;transform:translateY(22px) scale(.96);transition:transform .45s cubic-bezier(.34,1.5,.5,1);max-height:86vh;overflow-y:auto}
+  body[data-mode="night"] .modal-card,body[data-mode="dusk"] .modal-card{background:linear-gradient(165deg,#3a2563,#2a1a4c);border-color:#6b4fae;color:#f3ecff}
+  .overlay.show .modal-card{transform:none}
+  .modal-card h2{font-size:22px;font-weight:900}
+  .latin{font-size:12px;color:var(--ink-soft);font-style:italic;letter-spacing:.4px}
+  .factbox{background:rgba(246,196,83,.16);border:1.5px dashed #e8b64c;border-radius:15px;padding:12px 15px;font-size:14px;line-height:1.95;margin:14px 0;text-align:right;font-weight:600}
+  .meta-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .meta-chip{font-size:11.5px;font-weight:800;background:rgba(155,126,222,.16);border:1.5px solid rgba(155,126,222,.35);padding:5px 12px;border-radius:999px}
+  .big-bfly{margin:2px auto 6px;width:150px;height:116px}
+
+  .burst-p{position:fixed;z-index:55;pointer-events:none}
+  .ripple{position:absolute;border-radius:50%;border:2px solid #e5d3a0b3;z-index:6;pointer-events:none;animation:rippleOut .8s ease-out forwards}
+  @keyframes rippleOut{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+
+  /* A quieter backdrop keeps the wildlife easy to see. */
+  body[data-mode="day"]{background:linear-gradient(#a9c7d0,#dce2cd 67%,#cbd4ad);--hf1:#a4b497;--hf2:#889c79;--hm1:#889e75;--hm2:#68835d;--hn1:#6e8853;--hn2:#405e38}
+  body[data-mode="day"][data-season="summer"]{background:linear-gradient(#97bfcc,#e5e6c8 68%,#dfd6ab);--hf1:#aeb78a;--hf2:#93a277;--hm1:#909d69;--hm2:#78874d;--hn1:#849054;--hn2:#4f6439}
+  body[data-mode="day"][data-season="autumn"]{background:linear-gradient(#aabcc1,#e3d6b9 68%,#edcba5);--hf1:#b8a380;--hf2:#a18b63;--hm1:#a38d61;--hm2:#866e4a;--hn1:#958354;--hn2:#645737}
+  body[data-mode="day"][data-season="winter"]{background:linear-gradient(#a2b7c7,#ecede6 70%,#d8e0dc);--hf1:#d8e2df;--hf2:#bdccca;--hm1:#e0e7e2;--hm2:#becdc8;--hn1:#e3eae5;--hn2:#aabfb8}
+  body[data-mode="dusk"]{background:linear-gradient(#526278,#8c7990 54%,#d4a382 90%);--hf1:#899080;--hf2:#74786a;--hm1:#697a65;--hm2:#516454;--hn1:#53694c;--hn2:#354b3e}
+  body[data-mode="night"]{background:linear-gradient(#172438,#3b5062 72%,#526463);--hf1:#566768;--hf2:#475a5d;--hm1:#415752;--hm2:#334943;--hn1:#344b42;--hn2:#223a34}
+  .sun{background:#f5e6b0;box-shadow:0 0 55px 17px #fff1c557}
+  body[data-mode="dusk"] .sun{background:#f2c18d;box-shadow:0 0 65px 24px #ffcfa353}
+  #pollen,#seasonFx{opacity:.42;pointer-events:none}
+  .cloud{filter:blur(3px);opacity:.75}
+  body[data-mode="dusk"] #catFlip,body[data-mode="dusk"] .butterfly-art.in-flight{filter:brightness(.9) saturate(.86)}
+  body[data-mode="night"] #catFlip,body[data-mode="night"] .butterfly-art.in-flight{filter:brightness(.78) saturate(.76)}
+  .cat-avatar{background:linear-gradient(145deg,#ece9d7,#bec9ac)}
+  #fishDish{bottom:calc(var(--walk-bottom) + 1px);width:48px;height:28px}
+  #yarn{bottom:calc(var(--walk-bottom) + 1px);width:42px;height:42px}
+  @media (prefers-reduced-motion:reduce){
+    .butterfly-art.in-flight .bf-wing,.cat-eye,.cat-tail,.cat-torso,.flower.pop{animation:none}
+    #catFlip.walking .cat-leg,#catWrap.pouncing .cat-art{animation:none}
+  }
+  @media (max-width:560px){
+    .brand .sub{display:none}
+    .brand .ttl{font-size:13px}
+    .tool-btn{min-width:38px;height:38px;padding:0 7px}
+    .tool-btn .tlbl{display:none}
+    .care-btn{width:52px;height:52px}
+    #careRail{left:9px}
+    .nav-btn{padding:7px 12px}
+    #hint{display:none}
+    #statChips{top:calc(60px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body data-mode="day" data-season="spring">
+
+<div id="scene">
+  <div class="sun"></div><div class="moon"></div>
+  <div id="stars"></div><div id="clouds"></div><div id="pollen"></div>
+  <div id="landscape"></div>
+  <div id="seasonFx"></div>
+  <div id="flowers"></div>
+  <div id="bflies"></div>
+  <div id="sparkles"></div>
+
+  <div id="yarn" aria-hidden="true">
+    <svg viewBox="0 0 52 52" width="100%" height="100%">
+      <circle cx="26" cy="28" r="19" fill="#ff7eb0"/>
+      <path d="M9 20 q17 -9 35 -2 M8 30 q18 8 36 1 M14 13 q6 16 1 30 M26 9 q9 17 5 37 M39 13 q-6 16 -2 31" stroke="#e7548c" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M42 38 q9 6 4 12 q-4 5 -9 1" stroke="#e7548c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div id="fishDish" aria-hidden="true">
+    <svg viewBox="0 0 74 44" width="100%" height="100%">
+      <path d="M14 12 h46 l8 12 -8 12 H14 z" fill="#ff8a5c"/>
+      <path d="M18 17 q10 -7 20 0 q-10 5 -20 0 M18 25 q10 7 20 0 q-10 -5 -20 0" stroke="#e56a3a" stroke-width="2.6" fill="none"/>
+      <path d="M40 18 l12 -6 -2 8 2 8 -12 -6z" fill="#ffb37e"/>
+      <circle cx="23" cy="21" r="2.4" fill="#7a3a14"/>
+    </svg>
+  </div>
+
+  <div id="catWrap">
+    <div id="catBubble">میو!</div>
+    <div id="catFlip"></div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <svg width="30" height="26" viewBox="0 0 64 52"><path d="M30 24 C14 2 2 10 6 24 C9 35 22 34 30 28 C42 34 55 35 58 24 C62 10 50 2 34 24Z" fill="#ff7eb0"/><ellipse cx="32" cy="28" rx="3.4" ry="13" fill="#4a3566"/></svg>
+    <div><div class="ttl">پناهگاه پروانه‌ها و گربه</div><div class="sub">باغ کوچیک تو برای قدم‌زدن و کشف کردن</div></div>
+  </div>
+  <div class="tools">
+    <button class="tool-btn" id="btnSeason" title="تغییر فصل">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21v-8"/><path d="M12 13c0-3.5 2.6-6 7-6 0 4.4-2.6 7-7 6zM12 13c0-3.5-2.6-6-7-6 0 4.4 2.6 7 7 6z"/></svg>
+      <span class="tlbl" id="seasonLbl">بهار</span>
+    </button>
+    <button class="tool-btn" id="btnMode" title="صبح، غروب، شب">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      <span class="tlbl" id="modeLbl">روز</span>
+    </button>
+    <button class="tool-btn" id="btnSound" title="صدا">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path id="soundWaves" d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a8.6 8.6 0 0 1 0 12" opacity=".35"/></svg>
+    </button>
+    <button class="tool-btn" id="btnZen" title="حالت آرامش">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+</header>
+<button class="tool-btn" id="btnZenExit" title="خروج از آرامش">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <span class="tlbl">خروج از آرامش</span>
+</button>
+
+<div id="statChips">
+  <span class="chip"><svg viewBox="0 0 64 52"><path d="M30 24 C14 2 2 10 6 24 C9 35 22 34 30 28 C42 34 55 35 58 24 C62 10 50 2 34 24Z" fill="#ff7eb0"/><ellipse cx="32" cy="28" rx="3.4" ry="13" fill="#4a3566"/></svg> گونه‌ها <span class="n" id="chipSpecies">۰/۱۲</span></span>
+  <span class="chip"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" fill="#f6c453"/></svg> جرقه <span class="n" id="chipSparkles">۰</span></span>
+  <span class="chip"><svg viewBox="0 0 24 24" fill="#e7548c"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z"/></svg> روزهای پیاپی <span class="n" id="chipStreak">۱</span></span>
+</div>
+
+<div id="careRail">
+  <button class="care-btn" id="careFeed" title="غذا بده">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4.5 7-6.5 10-6.5 1 0 1.8.3 2.5.8L19 3.5c.8-.5 1.8.1 1.7 1l-.4 4.2c.5.9.8 2 .8 3.3 0 1.3-.3 2.4-.8 3.3l.4 4.2c.1.9-.9 1.5-1.7 1L15.5 18c-.7.5-1.5.8-2.5.8-3 0-7-2-10-6.8z" fill="currentColor" opacity=".25"/><path d="M7.5 12.5c1.2-.9 2.6-1.3 4-1.3M8 15.5c1 .7 2.2 1 3.4 1"/><circle cx="6.2" cy="11" r=".9" fill="currentColor"/></svg>
+    غذا
+  </button>
+  <button class="care-btn" id="carePlay" title="بازی کن">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="12" r="7.5"/><path d="M4.5 9q6.5-3.5 13-1M4 13.5q7 3.5 14 .5M8 5.5q3 6 1.5 13M14 5q3.5 6.5 2 13"/><path d="M18 16q4 2.5 2.5 5-3.5 1.5-5-1"/></svg>
+    بازی
+  </button>
+  <button class="care-btn" id="carePet" title="نوازش کن">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5S4.5 16.4 2.3 12C.7 8.8 2.3 5.4 5.7 5.4c1.9 0 3.2 1 4 2.2l2.3 3.1 2.3-3.1c.8-1.2 2.1-2.2 4-2.2 3.4 0 5 3.4 3.4 6.6C19.5 16.4 12 20.5 12 20.5z" transform="scale(.95) translate(.6,.6)"/></svg>
+    نوازش
+  </button>
+  <button class="care-btn" id="careSleep" title="بخواب / بیدار شو">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5z"/><path d="M17 3.5l.8 1.8L19.6 6l-1.8.8L17 8.6l-.8-1.8L14.4 6l1.8-.7z" fill="currentColor" stroke="none"/></svg>
+    خواب
+  </button>
+</div>
+
+<div id="hint">توی باغچه‌های دو طرف مسیر گل بکار &nbsp;•&nbsp; روی پروانه بزن تا گونه‌اش رو بشناسی</div>
+<div id="toast"></div>
+
+<!-- Cat sheet -->
+<div class="sheet" id="sheetCat">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div><h2>گربه‌ی من</h2><div class="sub">همون‌طور که ازش مراقبت می‌کنی، خوشحال‌تر می‌شه</div></div>
+      <button class="x-btn" data-close aria-label="بستن">✕</button>
+    </div>
+    <div class="cat-panel-top" style="margin-top:12px">
+      <div class="cat-avatar" id="catAvatar"></div>
+      <div style="flex:1;min-width:0">
+        <label class="field-label" style="margin-top:0">اسم گربه</label>
+        <input class="text-in" id="inCatName" type="text" maxlength="24" placeholder="مثلاً: پنبه، موچی، شاه‌پنبه…">
+        <label class="field-label">رنگ و خال‌هاش</label>
+        <div class="swatches" id="coatSwatches"></div>
+      </div>
+    </div>
+    <label class="field-label">حال و هوای امروز</label>
+    <div id="statBars">
+      <div class="stat-row"><span class="lbl">سیری</span><div class="bar"><i class="fill-sat" id="barSat"></i></div><span class="val" id="valSat"></span></div>
+      <div class="stat-row"><span class="lbl">خوشحالی</span><div class="bar"><i class="fill-hap" id="barHap"></i></div><span class="val" id="valHap"></span></div>
+      <div class="stat-row"><span class="lbl">انرژی</span><div class="bar"><i class="fill-ene" id="barEne"></i></div><span class="val" id="valEne"></span></div>
+    </div>
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button class="btn" id="panelFeed">غذا بده</button>
+      <button class="btn ghost" id="panelPlay">بازی کن</button>
+      <button class="btn ghost" id="panelPet">نوازش کن</button>
+    </div>
+  </div>
+</div>
+
+<!-- Guide sheet -->
+<div class="sheet" id="sheetGuide">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div><h2>دفترچه‌ی گونه‌ها</h2><div class="sub" id="guideSub">پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه</div></div>
+      <button class="x-btn" data-close aria-label="بستن">✕</button>
+    </div>
+    <div class="guide-grid" id="guideGrid"></div>
+  </div>
+</div>
+
+<!-- Quests sheet -->
+<div class="sheet" id="sheetQuests">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div><h2>مأموریت‌های امروز</h2><div class="sub">کارهای کوچیک و شیرین روزانه — جاشون هر روز تازه می‌شن</div></div>
+      <button class="x-btn" data-close aria-label="بستن">✕</button>
+    </div>
+    <div id="questList"></div>
+  </div>
+</div>
+
+<!-- Species modal -->
+<div class="overlay" id="speciesModal">
+  <div class="modal-card">
+    <div class="big-bfly" id="spBigFly"></div>
+    <div id="spNewBadge" style="display:none"><span class="badge legendary">گونه‌ی تازه کشف شد!</span></div>
+    <h2 id="spName" style="margin-top:6px"></h2>
+    <div class="latin" id="spLatin"></div>
+    <div style="margin-top:6px"><span class="badge" id="spBadge"></span></div>
+    <div class="factbox" id="spFact"></div>
+    <div class="meta-row" id="spMeta"></div>
+    <div style="margin-top:20px"><button class="btn gold" id="spClose">آفرین، بریم ادامه‌ی گشت‌وگذار</button></div>
+  </div>
+</div>
+
+<nav id="bottomNav">
+  <button class="nav-btn active" id="navGarden">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-5 0-9 0-13"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 10C12 6.5 9.5 4 5 4c0 4.5 2.7 7 7 6z"/></svg>
+    باغ
+  </button>
+  <button class="nav-btn" id="navGuide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 19V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5"/></svg>
+    گونه‌ها
+  </button>
+  <button class="nav-btn" id="navQuests">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+    مأموریت‌ها
+  </button>
+  <button class="nav-btn" id="navCat">
+    <svg viewBox="0 0 200 200"><polygon points="66,44 56,10 90,28" fill="currentColor"/><polygon points="134,44 144,10 110,28" fill="currentColor"/><circle cx="100" cy="78" r="52" fill="currentColor"/><ellipse cx="83" cy="76" rx="6" ry="8" fill="#fff" opacity=".85"/><ellipse cx="117" cy="76" rx="6" ry="8" fill="#fff" opacity=".85"/></svg>
+    گربه‌ام
+  </button>
+</nav>
+
+<script>
+/* Natural-history illustrations used in both the garden and its field guide. */
+(function(){
+'use strict';
+
+const wingShapes={
+  leaf:['M-1 3C-16 3-39-4-49-26Q-55-34-52-45Q-42-41-34-40C-21-39-10-26-1-13Z','M-1-1C-16-12-41-14-48 4Q-45 10-45 16Q-44 25-33 27Q-24 38-18 28Q-4 24-1 10Z'],
+  round:['M-1 2C-16 4-40-5-47-21Q-56-38-44-41C-29-47-12-29-1-13Z','M-1-1C-15-12-39-13-46 3Q-50 13-41 22Q-38 29-28 29Q-20 34-12 26Q-2 23-1 10Z'],
+  monarch:['M-1 2C-15 5-36-8-45-21Q-60-42-48-44C-35-47-10-26-1-13Z','M-1-1C-20-11-38-14-44-1C-51 12-41 29-28 31Q-8 35-1 10Z'],
+  brush:['M-1 3C-17 5-38-6-46-13L-47-19Q-52-20-51-27Q-56-32-52-40Q-45-46-39-41Q-25-39-19-29L-1-13Z','M-1-1C-15-12-38-13-44 0Q-49 8-45 13Q-48 20-39 22Q-39 30-29 28Q-26 35-17 29Q-7 32-1 11Z'],
+  tail:['M-1 3C-20 5-42-7-51-26Q-58-37-55-45Q-43-42-35-40Q-18-31-1-13Z','M-1-1C-16-15-39-14-44 0Q-49 9-42 15Q-43 24-36 23L-41 38Q-41 44-37 40L-28 27Q-22 33-16 28Q-7 31-1 10Z'],
+  moth:['M-1 2C-18 5-41-4-55-22Q-64-32-51-36C-36-40-14-27-1-10Z','M-1-1C-18-14-40-12-49 3Q-54 18-38 26C-22 36-6 26-1 11Z'],
+  white:['M-1 2C-17 5-38-3-47-20Q-59-39-47-43C-30-48-12-27-1-13Z','M-1-1C-16-13-39-13-45 1C-51 15-39 29-27 30Q-9 33-1 10Z'],
+  morpho:['M-1 2C-16 4-41-3-52-18Q-65-37-52-44C-38-53-12-25-1-13Z','M-1-1C-15-13-38-12-49-2Q-56 7-50 14Q-52 21-43 24Q-41 31-32 29Q-26 36-18 30Q-8 32-1 11Z']
+};
+const wingStyles={
+  sulphur:['leaf','#e8e88b','#b6be53','#78803e'],
+  'common-blue':['round','#9bbcde','#4e75a2','#413a36'],
+  monarch:['monarch','#f8a444','#c65721','#242423'],
+  'purple-emperor':['brush','#5a65a1','#3c323b','#201f24'],
+  'painted-lady':['brush','#e59a66','#b95a3f','#332923'],
+  swallowtail:['tail','#f4e3a0','#cfb866','#2b2b28'],
+  'moth-moon':['moth','#b5a296','#715347','#594941'],
+  'white-cabbage':['white','#f7f3da','#c8c4ac','#46413e'],
+  fiery:['round','#f69048','#ab492d','#412f29'],
+  turquoise:['morpho','#66d6eb','#285aa9','#202738'],
+  golden:['white','#f7c65f','#d18a36','#46352a'],
+  sable:['round','#8b7057','#483729','#342620']
+};
+const path=(d,fill,extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
+const stroke=(d,color,width,opacity=1)=>path(d,'none',`stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"`);
+const dots=(points,color)=>points.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join('');
+const spots=(x,y,r,warm='#bb784e')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${warm}" stroke="#ded1b8" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${(r*.73).toFixed(2)}" fill="#302423"/><path d="M${x-r*.38} ${y+r*.22}q${r*.52} ${r*.12} ${r*.66} ${-r*.61}q${r*.21} ${r*.68} ${-r*.66} ${r*.61}" fill="#dfd9c9"/>`;
+const veins='M0-5Q-20-17-44-42M-13-12Q-27-29-28-34M-14-12Q-35-11-49-29M-7-10Q-21-1-42-12M-2 1Q-17 0-41 0M-7 3Q-21 8-43 15M-5 7Q-16 19-33 29M-4 11Q-7 22-16 31';
+const wingMarkings={
+  sulphur:()=>stroke('M-49-36Q-24-20-5-8M-45 7Q-24 14-5 7','#fbf4ae',1.25,.52)+dots([[-26,-19,1.6],[-28,9,2.1]],'#bb9244'),
+  'common-blue':()=>stroke('M-54-44Q-60-20-40-10M-46-1Q-58 16-39 26Q-19 40-7 20','#f3eedf',4,.9),
+  monarch:()=>stroke(veins,'#28231f',1.8)+dots([[-49,-40,1.25],[-47,-34,1.15],[-43,-28,1.2],[-39,-22,1.15],[-34,-16,1.1],[-42,5,1.2],[-41,11,1.15],[-38,17,1.25],[-33,22,1.15],[-27,25,1.1],[-18,26,1.05]],'#fff6df'),
+  'purple-emperor':()=>path('M-35-40Q-27-28-23-21L-28-19Q-36-27-40-39ZM-36-12L-31-17-26-14-30-9ZM-38 0Q-24 9-12 5L-13 10Q-25 15-41 7Z','#e4ded0')+spots(-25,22,4.2,'#9f7349'),
+  'painted-lady':()=>path('M-53-42L-37-43-27-32-25-23-33-24-40-15-50-23ZM-30-17L-22-19-15-11-23-9ZM-21-3L-17-6-11-2-14 1Z','#332923')+path('M-49-34L-44-37-39-34-43-30ZM-40-29L-37-34-32-32-34-27ZM-46-22L-43-26-39-24-41-20Z','#f5e8cf')+dots([[-39,9,2.4],[-34,15,2.5],[-26,19,2.65],[-17,20,2.25]],'#423027'),
+  swallowtail:()=>path('M-58-43Q-47-33-46-25T-34-13L-43-8-54-15ZM-37-34L-32-30-31-22-35-24ZM-22-23L-15-20-14-12-22-15ZM-46 10Q-36 24-14 18L-8 24Q-25 36-42 26Z','#2b2b28')+stroke(veins,'#3f3c2c',1.45,.86)+stroke('M-39 18Q-28 25-16 22','#749bad',2.9)+dots([[-12,24,3.6]],'#c76648'),
+  'moth-moon':()=>stroke('M-58-32Q-33-24-20-9M-50 11Q-34 22-12 13','#e2cabe',5,.8)+stroke('M-58-29Q-33-19-21-7M-49 14Q-34 26-13 16','#67483d',1.8,.9)+spots(-34,-19,7)+spots(-29,13,8.3),
+  'white-cabbage':()=>path('M-57-45Q-48-45-39-41Q-38-36-29-28Q-42-29-49-22Z','#46413e')+dots([[-32,-18,2.7],[-26,-9,2.4],[-38,1,1.7]],'#514b45'),
+  fiery:()=>path('M-46 3Q-26 9-3-2L-5 17Q-26 30-40 19Z','#52392f')+stroke('M-44 12Q-37 23-24 25Q-16 26-10 20','#ee854a',3.8)+dots([[-42,-31,2.3],[-35,-25,2.3],[-29,-30,2],[-30,-16,2.5],[-22,-20,2.1],[-18,-11,1.9]],'#482b25'),
+  turquoise:()=>stroke('M-55-45Q-64-37-52-18Q-46-9-33-6M-50-1Q-60 10-49 17Q-46 27-32 30Q-23 35-11 26','#202738',5.4)+dots([[-53,-39,1.4],[-55,-32,1.2],[-52,-26,1.15]],'#e0e5d7'),
+  golden:()=>stroke('M-50-45Q-58-34-48-18Q-43-9-33-6M-45-1Q-55 13-42 22Q-29 36-13 23','#46352a',5.2)+dots([[-29,-18,2.9],[-24,12,2.5]],'#a45430'),
+  sable:()=>stroke('M-49-35Q-41-21-22-14M-43 5Q-34 19-14 19','#a76b42',8,.83)+dots([[-42,-27,2.55],[-36,-22,2.7],[-29,-17,2.55],[-36,12,2],[-28,16,2],[-19,17,1.8]],'#30241c')+dots([[-42,-27,.7],[-36,-22,.7],[-29,-17,.7]],'#e5d3b1')
+};
+let nextArtId=0;
+function butterfly(sp,w,h,animated=false){
+  const [shape,light,shade,edge]=wingStyles[sp.id]||wingStyles.monarch;
+  const [front,back]=wingShapes[shape];
+  const id='wing'+(++nextArtId), moth=shape==='moth';
+  const wing=(side,flip)=>`<g class="bf-wing ${side}"><g transform="translate(60 49) scale(${flip} 1)">
+    ${path(back,`url(#${id}-back)`,`stroke="${edge}" stroke-width="${moth?1.1:1.6}"`)}
+    ${path(front,`url(#${id}-front)`,`stroke="${edge}" stroke-width="${sp.id==='monarch'?3.7:1.6}"`)}
+    <g clip-path="url(#${id}-silhouette)">${wingMarkings[sp.id]()}${stroke(veins,edge,.75,.36)}${stroke('M-45-37Q-29-33-13-18M-39-1Q-23-4-10 1','#fff7e1',1,.26)}</g>
+  </g></g>`;
+  return `<svg class="butterfly-art${animated?' in-flight':''}" viewBox="0 0 120 92" width="${w}" height="${h}" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="${id}-front" x1="0" y1="0" x2=".92" y2="1"><stop stop-color="${light}"/><stop offset=".32" stop-color="${light}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+      <linearGradient id="${id}-back" x1="0" y1="1" x2=".92" y2="0"><stop stop-color="${light}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+      <clipPath id="${id}-silhouette" clipPathUnits="userSpaceOnUse">${path(front,'black')}${path(back,'black')}</clipPath>
+    </defs>
+    ${wing('bf-left',1)}${wing('bf-right',-1)}
+    <g transform="translate(60 49)">
+      ${stroke('M-2-6Q-5-17-14-21M2-6Q5-17 14-21',edge,moth?1.45:1.05)}
+      ${moth?stroke('M-5-12l-4 0m2-3-5 0m3-2-5-1m19 6 4 0m-2-3 5 0m-3-2 5-1',edge,1.05):dots([[-14,-21,1.15],[14,-21,1.15]],edge)}
+      <path d="M0-8C${moth?'8 -8 7 6':'4 -8 4 6'} 0 22C${moth?'-7 6 -8 -8':'-4 6 -4 -8'} 0-8Z" fill="${moth?'#7b6253':'#302b25'}"/>
+      <circle cy="-7" r="${moth?3.7:2.6}" fill="${edge}"/>
+      ${stroke('M0-4v13','#ebdec2',.8,.46)}
+    </g>
+  </svg>`;
+}
+
+function cat(portrait=false){
+  const id='cat'+(++nextArtId);
+  const paint=name=>`url(#${id}-${name})`;
+  const coat=paint('coat'), shade=paint('shade'), cream=paint('cream');
+  const mark=(d,w=3,opacity=.6)=>stroke(d,'var(--stripe)',w,opacity);
+  const body='M72 105C70 85 84 68 110 64C140 60 154 76 179 67Q188 64 198 58Q210 62 215 77C225 93 215 112 206 121Q191 133 163 122Q137 116 114 130C93 141 74 124 72 105Z';
+  const face='M183 53L181 27Q181 20 187 22Q201 26 210 40Q226 35 238 42Q250 30 263 30Q269 29 266 36L260 56Q267 66 263 77Q262 86 251 92Q241 100 224 98Q211 99 202 91L195 89Q182 81 182 70Q179 63 183 53Z';
+  const tail='M83 107Q55 115 37 98Q24 86 25 65Q26 47 13 48';
+  const nearBack='M103 88C118 88 127 101 121 115Q117 126 106 133L107 147Q114 148 118 152Q122 158 113 159H99Q92 158 93 152L91 137Q91 132 96 121Q78 109 85 97Q91 89 103 88Z';
+  const nearFront='M192 90Q204 90 211 102Q212 111 206 126L207 145Q215 148 219 152Q224 158 216 159H204Q197 159 196 152L190 129Q184 116 185 105Q184 96 192 90Z';
+  const pose=(name,d,fill,detail='')=>`<g class="cat-leg ${name}">${path(d,fill,`stroke="var(--stripe)" stroke-opacity=".38" stroke-width=".85"`)}${detail}</g>`;
+  const grain=['',''];
+  for(let i=0;i<290;i++){
+    const x=73+(i*89)%197,y=24+(i*71+Math.floor(i/43)*19)%108;
+    const dx=x<143?-2-(i%5)*.49:2+(i%4)*.42;
+    grain[i%2]+=`M${x} ${y}q0 .9 ${dx.toFixed(1)} ${1+i%3}`;
+  }
+  const texture=stroke(grain[0],'var(--belly)',.68,.34)+stroke(grain[1],'var(--stripe)',.62,.25);
+  const eye=(d,x,y,r)=>`${path(d,paint('iris'),'stroke="#3d3127" stroke-width="1.15"')}${path(`M${x} ${y-r}q${r*.54} ${r} 0 ${r*2}q${-r*.45} ${-r} 0 ${-r*2}Z`,'#2e2b24')}${dots([[x-1.65,y-1.5,1.05]],'#fff6da')}`;
+  const head=`<g class="cat-head">
+    ${path(face,coat,'stroke="var(--stripe)" stroke-opacity=".45" stroke-width=".95"')}
+    <g clip-path="url(#${id}-head)">
+      ${path('M186 49L185 27Q196 30 204 42ZM244 46Q255 33 263 34L256 53Z','#b58277')}
+      ${stroke('M188 32q6 4 9 10m62-5-7 8','var(--belly)',1.5,.68)}
+      ${path('M191 69Q205 69 212 78Q223 74 230 77Q242 70 253 72L269 79Q260 105 224 103Q201 102 191 84Z',cream)}
+      ${mark('M196 45q9 1 14 12m1-15q6 4 9 13m2-15 4 13m7-13-1 13m7-11-2 11M183 59q9 1 14 7m-14 2q9 1 15 7m62-14q-5 1-9 4',2.8,.72)}
+      ${texture}
+    </g>
+    <g class="cat-eye">
+      ${eye('M199 64Q208 56 221 62Q217 71 210 71Q203 70 199 64Z',211,64.8,3.7)}
+      ${eye('M239 62Q246 55 257 60Q253 67 247 67Q242 67 239 62Z',248.9,61.8,3.25)}
+    </g>
+    <g class="cat-lids">${stroke('M199 64q9 7 22-2m18 0q8 5 18-2','#694935',1.8)}</g>
+    ${path('M227 75Q235 71 243 74Q242 78 236 81Q231 79 227 75Z','#a97368','stroke="#784e48" stroke-width=".78"')}
+    ${stroke('M236 80l.2 4q-6 5-12 1m12-1q5 3 10-1','#67473b',.9,.85)}
+    ${dots([[220,79,.68],[216,82,.68],[224,81,.56],[245,79,.64],[249,80,.61]],'#8a6c59')}
+    ${stroke('M223 80Q204 72 186 75M220 83Q201 80 182 85M220 86Q202 87 191 95M246 80Q263 73 277 76M248 83Q264 80 279 84M247 86Q263 86 273 93','#5e4b3d',.74,.68)}
+    ${stroke('M221 81Q200 75 185 78M220 85Q202 84 188 90M248 81Q265 76 277 79M249 86Q264 85 274 90','#fff4da',.73,.82)}
+  </g>`;
+  return `<svg class="cat-art" viewBox="${portrait?'177 16 107 90':'0 0 280 166'}" width="100%" height="100%" role="img" aria-label="گربه">
+    <defs>
+      <linearGradient id="${id}-coat" x1=".24" y1="0" x2=".59" y2="1"><stop stop-color="var(--fur2)"/><stop offset=".52" stop-color="var(--fur)"/><stop offset="1" stop-color="var(--stripe)"/></linearGradient>
+      <linearGradient id="${id}-shade" x2=".18" y2="1"><stop stop-color="var(--stripe)"/><stop offset="1" stop-color="var(--fur)"/></linearGradient>
+      <radialGradient id="${id}-cream" cx=".55" cy=".38" r=".62"><stop stop-color="var(--belly)"/><stop offset=".78" stop-color="var(--belly)"/><stop offset="1" stop-color="var(--fur2)"/></radialGradient>
+      <radialGradient id="${id}-iris" cx=".48" cy=".38" r=".68"><stop stop-color="#dfc783"/><stop offset=".73" stop-color="#a2a970"/><stop offset="1" stop-color="#666a42"/></radialGradient>
+      <clipPath id="${id}-body">${path(body,'black')}</clipPath><clipPath id="${id}-head">${path(face,'black')}</clipPath>
+    </defs>
+    ${portrait?head:`
+    <g class="cat-tail">
+      ${stroke(tail,'var(--stripe)',14,.8)}${stroke(tail,coat,12)}${stroke('M81 104Q56 111 40 95Q28 85 29 65Q30 51 21 48','var(--fur2)',3.2,.61)}
+      ${mark('M72 107l1 6m-12-6-1 6m-9-9-3 5m-8-11-4 4m-3-13-6 2m2-12-6 1m6-12-6-1m4-9-5 2m-1-9-4 5',3.25,.84)}
+    </g>
+    <g class="cat-standing">
+      ${pose('step-a','M102 102Q117 100 116 119L101 140Q100 147 109 150Q113 155 105 156H93Q87 155 89 149L91 132Z',shade)}
+      ${pose('step-b','M204 100Q217 99 216 112L215 140Q214 145 223 148Q229 154 222 155H209Q204 153 203 148L201 127Z',shade)}
+    </g>
+    <g class="cat-torso">
+      ${path(body,coat,'stroke="var(--stripe)" stroke-opacity=".37" stroke-width=".9"')}
+      <g clip-path="url(#${id}-body)">
+        ${path('M84 139Q105 113 133 113Q157 118 177 115Q191 111 195 85L219 80L229 137Z',cream,'opacity=".71"')}
+        ${mark('M93 69q8 6 11 17m6-22q10 8 13 23m3-22q9 8 12 22m4-19q10 9 12 19m5-17q8 7 12 14m8-16q8 6 12 13M76 87q9 1 17 9m-17 5q9 0 17 8m42-15q15 4 20 9m-16 1q12 3 17 7',4.3,.65)}
+        ${texture}
+      </g>
+    </g>
+    <g class="cat-standing">
+      ${pose('step-b',nearBack,coat,mark('M88 95q11-1 21 5m-24 2q13 0 20 5m-18 4q9 0 15 5m-7 17 10 1m-10 6 10 1',2.9,.68)+mark('M104 153v4m5-4v4',.9,.56))}
+      ${pose('step-a',nearFront,cream,mark('M187 101q10 5 20 3m-21 6q9 6 21 4m-17 6q6 3 13 2m-10 11q5 2 12 0m-10 8q5 2 10 0',2.6,.56)+mark('M205 153l1 4m5-4 1 4',.9,.55))}
+    </g>
+    <g class="cat-rest">
+      ${path('M82 112Q94 97 119 104Q133 109 135 132Q154 137 174 133Q184 127 199 130Q218 131 221 141Q225 151 208 153L107 153Q81 154 79 135Q78 121 82 112Z',coat,'stroke="var(--stripe)" stroke-opacity=".49" stroke-width="1"')}
+      ${path('M154 141Q179 139 190 135Q203 132 210 135Q225 138 220 146Q216 152 199 151L162 151Z',cream)}
+      ${mark('M85 113q14 2 21 9m-24 1q13 1 20 10m-21 1q12 1 16 9m102-7-2 11m9-11-2 10m8-8-1 7',2.65,.69)}
+    </g>
+    ${head}`}
+  </svg>`;
+}
+window.GardenArt={butterfly,cat};
+})();
+</script>
+<script>
+/* Geometry shared by the flower beds, the walking path and the scenery. */
+(function(){
+'use strict';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fraction=(v,a,b)=>clamp((v-a)/(b-a),0,1);
+function layout(w,h){
+  const catW=Math.min(clamp(w*.53,156,270),h*.47,w*.76);
+  const catH=catW*166/280;
+  const walkY=h-clamp(h*.16,66,140);
+  const rearBottom=Math.max(h*.27,walkY-catH-15);
+  const laneBottom=walkY+12;
+  return {
+    w,h,catW,catH,walkY,rearBottom,laneBottom,
+    rearTop:rearBottom-clamp(h*.065,18,52),
+    frontTop:laneBottom+20,frontBottom:h-7,
+    skyTop:Math.max(28,Math.min(136,h*.29,rearBottom-Math.min(79,w*.18,w<560?walkY*.17:walkY*.21)-47)),
+    maxPlots:w<520?24:46
+  };
+}
+function bedAt(g,x,y){
+  if(x<16||x>g.w-16) return null;
+  if(y>=g.rearTop&&y<=g.rearBottom) return 'rear';
+  if(y>=g.frontTop&&y<=g.frontBottom) return 'front';
+  return null;
+}
+function depth(g,bed,y){
+  return bed==='rear'?fraction(y,g.rearTop,g.rearBottom):fraction(y,g.frontTop,g.frontBottom);
+}
+function bloomBox(g,plot){
+  const rear=plot.bed==='rear';
+  const y=rear?g.rearTop+(g.rearBottom-g.rearTop)*plot.d:g.frontTop+(g.frontBottom-g.frontTop)*plot.d;
+  const maxH=rear?Math.min(79,g.w*.18,g.w<560?g.walkY*.17:g.walkY*.21):Math.min(81,y-g.laneBottom-5);
+  const h=Math.max(12,maxH*(.56+plot.size*.44));
+  const width=h*.62;
+  const x=clamp(plot.u*g.w,width/2+4,g.w-width/2-4);
+  return {x,y,h,width,top:y-h};
+}
+function landscape(g){
+  const {w,h,rearTop,rearBottom,laneBottom}=g;
+  let seed=8053;
+  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const n=v=>Math.round(v*10)/10;
+  const trees=(count,y,depth,color)=>{
+    let out='';
+    for(let i=0;i<count;i++){
+      const x=(i+.5)*w/count+(rng()-.5)*w/count;
+      const size=(.25+rng()*.75)*depth;
+      const base=y+(rng()-.5)*depth*.5;
+      out+=`<path d="M${n(x-size*.51)} ${n(base)}Q${n(x-size*.57)} ${n(base-size*.59)} ${n(x-size*.27)} ${n(base-size*.65)}Q${n(x-size*.17)} ${n(base-size*1.06)} ${n(x+size*.1)} ${n(base-size)}Q${n(x+size*.28)} ${n(base-size*.89)} ${n(x+size*.3)} ${n(base-size*.69)}Q${n(x+size*.63)} ${n(base-size*.63)} ${n(x+size*.55)} ${n(base)}Z" fill="${color}" opacity="${n(.37+rng()*.45)}"/>`;
+    }
+    return out;
+  };
+  const turf=(count,top,bottom,scale)=>{
+    let out='';
+    for(let i=0;i<count;i++){
+      const x=rng()*w,y=top+rng()*(bottom-top),s=(2+rng()*8)*scale;
+      out+=`<path d="M${n(x-s*.79)} ${n(y-s*.68)}q${n(s*.54)} ${n(s*.12)} ${n(s*.8)} ${n(s*.68)}q${n(s*.08)} ${n(-s*.6)} ${n(s*.42)} ${n(-s)}m${n(-s*.37)} ${n(s*.92)}q${n(s*.22)} ${n(-s*.37)} ${n(s*.78)} ${n(-s*.43)}" opacity="${n(.16+rng()*.5)}"/>`;
+    }
+    return out;
+  };
+  let stones='';
+  for(let i=0;i<Math.min(170,w*.22);i++){
+    const x=rng()*w,y=rearBottom+8+rng()*(laneBottom-rearBottom-16);
+    if(y>laneBottom-7)continue;
+    stones+=`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(.45+rng()*2.1)}" ry="${n(.3+rng())}" fill="${i%2?'var(--trail-shadow)':'var(--trail-light)'}" opacity="${n(.13+rng()*.33)}"/>`;
+  }
+  const treeY=rearTop+Math.min(12,h*.025);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="meadow-paint" x2="0" y2="1"><stop stop-color="var(--hm1)"/><stop offset="1" stop-color="var(--hn2)"/></linearGradient>
+      <linearGradient id="trail-paint" x2="0" y2="1"><stop stop-color="var(--trail-shadow)"/><stop offset=".58" stop-color="var(--trail-light)"/><stop offset="1" stop-color="var(--trail-shadow)"/></linearGradient>
+      <linearGradient id="far-paint" x2="0" y2="1"><stop stop-color="var(--hf1)"/><stop offset="1" stop-color="var(--hf2)"/></linearGradient>
+    </defs>
+    <path fill="url(#far-paint)" d="M0 ${n(treeY-h*.11)}Q${n(w*.18)} ${n(treeY-h*.21)} ${n(w*.39)} ${n(treeY-h*.075)}T${n(w*.7)} ${n(treeY-h*.1)}T${w} ${n(treeY-h*.13)}V${h}H0Z"/>
+    <path fill="var(--hm1)" opacity=".61" d="M0 ${n(treeY-h*.06)}Q${n(w*.23)} ${n(treeY-h*.14)} ${n(w*.49)} ${n(treeY-h*.035)}T${w} ${n(treeY-h*.1)}V${h}H0Z"/>
+    <g>${trees(Math.ceil(w/37),treeY-h*.025,Math.min(58,h*.105),'var(--hm2)')}${trees(Math.ceil(w/67),treeY+6,Math.min(87,h*.14),'var(--hn2)')}</g>
+    <path fill="url(#meadow-paint)" d="M0 ${n(treeY-5)}Q${n(w*.3)} ${n(treeY+8)} ${n(w*.51)} ${n(treeY-5)}T${w} ${n(treeY-4)}V${h}H0Z"/>
+    <path fill="var(--trail-shadow)" opacity=".24" d="M0 ${n(rearTop)}Q${n(w*.25)} ${n(rearTop+8)} ${n(w*.5)} ${n(rearTop+2)}T${w} ${n(rearTop)}V${n(rearBottom+2)}H0Z"/>
+    <g fill="none" stroke="var(--meadow-grass)" stroke-width="1.2" stroke-linecap="round">${turf(Math.min(200,w*.39),treeY,rearBottom,.8)}</g>
+    <path fill="url(#trail-paint)" d="M0 ${n(rearBottom+2)}Q${n(w*.29)} ${n(rearBottom+13)} ${n(w*.58)} ${n(rearBottom+1)}T${w} ${n(rearBottom+8)}V${n(laneBottom+2)}Q${n(w*.73)} ${n(laneBottom-5)} ${n(w*.46)} ${n(laneBottom+5)}T0 ${n(laneBottom+8)}Z"/>
+    <path fill="none" stroke="var(--trail-light)" stroke-width="2" opacity=".53" d="M0 ${n(laneBottom+8)}Q${n(w*.22)} ${n(laneBottom+14)} ${n(w*.46)} ${n(laneBottom+5)}T${w} ${n(laneBottom+2)}"/>
+    ${stones}
+    <path fill="var(--trail-shadow)" opacity=".21" d="M0 ${n(g.frontTop)}Q${n(w*.25)} ${n(g.frontTop+6)} ${n(w*.5)} ${n(g.frontTop+1)}T${w} ${n(g.frontTop+3)}V${h}H0Z"/>
+    <g fill="none" stroke="var(--meadow-grass)" stroke-width="1.2" stroke-linecap="round">${turf(Math.min(230,w*.47),laneBottom+10,h,1.35)}</g>
+  </svg>`;
+}
+window.GardenScene={layout,bedAt,depth,bloomBox,landscape};
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const {butterfly:bflySVG,cat:catSVG}=window.GardenArt;
+const $ = id => document.getElementById(id);
+const scene=$('scene'), bfliesEl=$('bflies'), flowersEl=$('flowers');
+const catWrap=$('catWrap'), catFlip=$('catFlip'), catBubble=$('catBubble');
+const yarnEl=$('yarn'), fishEl=$('fishDish');
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const FA2EN = s => String(s);
+const toFa = n => String(Math.round(n)).replace(/\d/g, d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+
+/* ============ data ============ */
+const SEASONS = {
+  spring:{label:'بهار', flowers:[['#ff7eb0','#ffd3e2'],['#ffffff','#ffe3ee'],['#f6c453','#ffe9a8'],['#9b7ede','#d9ccff']]},
+  summer:{label:'تابستان', flowers:[['#ff5c7a','#ffb3c2'],['#f6c453','#ffe9a8'],['#ff8a5c','#ffc9a8'],['#5cc8d7','#c2eef5']]},
+  autumn:{label:'پاییز', flowers:[['#e8763a','#ffc9a8'],['#d94f70','#ffb3c2'],['#f6c453','#ffe9a8'],['#b5651d','#e0a866']]},
+  winter:{label:'زمستان', flowers:[['#ffffff','#dfeaf5'],['#c9b8ff','#e6defa'],['#ffb3d1','#ffe3ee']]}
+};
+const MODES = ['day','dusk','night'];
+const MODE_LABEL = {day:'روز',dusk:'غروب',night:'شب'};
+
+const SPECIES = [
+ {id:'sulphur', name:'پروانه‌ی لیمویی', latin:'Gonepteryx rhamni', rarity:'common', colors:['#ffe066','#f6c453'], size:1,
+  seasons:['spring','summer'], time:'day', habitat:'لبه‌ی باغ و بوته‌های خاس', fact:'این پروانه آن‌قدر عمر می‌کند که گاهی با دیدن اولین گل‌های بهار، همان پروانه‌ی خواب‌زمستانی پاییز به نظر می‌رسد؛ یکی از اولین مهمان‌های فصل گرماست.'},
+ {id:'common-blue', name:'پروانه‌ی آبی گندم‌زار', latin:'Polyommatus icarus', rarity:'common', colors:['#8ec9ff','#4a90e2'], size:.95,
+  seasons:['spring','summer','autumn'], time:'day', habitat:'چمنزار و حاشیه‌ی راه‌ها', fact:'نرهای این گونه بال‌های آبی درخشان دارند؛ آبی‌ای که از رنگدانه نیست، از ساختار صدها فلس ریز روی بال ساخته می‌شود و نور را می‌شکند.'},
+ {id:'monarch', name:'پروانه‌ی شهریار', latin:'Danaus plexippus', rarity:'uncommon', colors:['#ff9a3d','#e56a1e'], size:1.1,
+  seasons:['summer','autumn'], time:'day', habitat:'گل‌های شهددار و باغ‌های باز', fact:'شهریارها هزاران کیلومتر مهاجرت می‌کنند؛ نسل‌هایی که به مقصد می‌رسند هرگز آن مسیر را ندیده‌اند، اما راه را از ژنشان به یاد دارند.'},
+ {id:'purple-emperor', name:'امپراتور بنفش', latin:'Apatura iris', rarity:'rare', colors:['#b79cff','#6a4fc9'], size:1.15,
+  seasons:['summer'], time:'day', habitat:'بالای تاج درختان بلوط', fact:'بالای درخت‌ها زندگی می‌کند و فقط برای شیره‌ی درختی پایین می‌آید؛ دیدنش در باغ یک اتفاق نادر و به‌یادماندنی است.'},
+ {id:'painted-lady', name:'بانوی رنگ‌شده', latin:'Vanessa cardui', rarity:'common', colors:['#ffb37e','#e8765c'], size:1,
+  seasons:['spring','summer','autumn'], time:'day', habitat:'هرجای آفتابی باغ', fact:'بانوی رنگ‌شده روی هر قاره‌ای جز قطب جنوب دیده شده؛ یک جهانگرد واقعی که با بادهای فصلی جابه‌جا می‌شود.'},
+ {id:'swallowtail', name:'دم‌چلچله‌ای', latin:'Papilio machaon', rarity:'uncommon', colors:['#ffe066','#f2993f'], size:1.2,
+  seasons:['spring','summer'], time:'day', habitat:'گل‌های بزرگ و آفتاب‌گیر', fact:'دم‌های کشیده‌ی انتهای بالش برای گمراه‌کردن پرندگان است؛ شکارچی به سمت دم حمله می‌کند و پروانه فرصت فرار پیدا می‌کند.'},
+ {id:'moth-moon', name:'شاپرک ماه', latin:'Saturnia pavonia', rarity:'rare', colors:['#a8e6b8','#5cae7a'], size:1.25,
+  seasons:['spring','summer'], time:'night', habitat:'بوته‌های تاریک لبه‌ی باغ، فقط در شب', fact:'شاپرک ماه با نور کم شب پرواز می‌کند و به لامپ‌ها علاقه‌ی عجیبی دارد؛ در غروب و شب باغ، مهمان آرام و باشکوه تری است.'},
+ {id:'white-cabbage', name:'سفید بال‌کلم', latin:'Pieris brassicae', rarity:'common', colors:['#ffffff','#e8e2f2'], size:.9,
+  seasons:['spring','summer','autumn'], time:'day', habitat:'باغچه و کنار سبزی‌ها', fact:'سفیدِ آشنا و ساده‌ی باغ‌های ماست؛ روی بال‌هایش دو خال مشکی دارد که بسته به جنسیتش کم‌وزیاد می‌شود.'},
+ {id:'fiery', name:'پروانه‌ی آتشین', latin:'Lycaena phlaeas', rarity:'rare', colors:['#ff7a4d','#d94f30'], size:.8,
+  seasons:['summer','autumn'], time:'day', habitat:'گل‌های ریز آفتابی', fact:'با اینکه کوچک است، نور نارنجی‌اش از دور هم دیده می‌شود؛ مثل یک شعله‌ی کوچولو که روی گل‌ها می‌نشیند.'},
+ {id:'turquoise', name:'اقیانوس فیروزه‌ای', latin:'Morpho peleides', rarity:'legendary', colors:['#5ce8d7','#2e8fd7'], size:1.3, glow:true,
+  seasons:['summer'], time:'dusk', habitat:'هنگام غروب روی گل‌های بلند', fact:'افسانه‌ی باغ می‌گوید این پروانه فقط وقتی دیده می‌شود که باغ کاملاً آرام باشد؛ فیروزه‌ای درخشانش از زیباترین رنگ‌های طبیعت گرمسیری است.'},
+ {id:'golden', name:'پروانه‌ی خورشید طلایی', latin:'Colias aurora', rarity:'legendary', colors:['#ffd76e','#f2993f'], size:1.1, glow:true,
+  seasons:['spring','summer'], time:'day', habitat:'نیمروزهای آفتابی بهار و تابستان', fact:'کمیاب‌ترین مهمان باغ؛ آن‌قدر نور از بال‌هایش بازمی‌تابد که در نور ظهر مثل یک تکه خورشید کوچک روی گل‌ها می‌درخشد.'},
+ {id:'sable', name:'شب‌پره‌ی قهوه‌ای', latin:'Erebia aethiops', rarity:'uncommon', colors:['#b08a5c','#7a5a38'], size:.95,
+  seasons:['autumn'], time:'any', habitat:'سایه‌ی خنک درختان در پاییز', fact:'رنگ خاکی‌اش استتارش می‌کند؛ در سایه‌ی برگ‌های پاییزی تقریباً ناپدید می‌شود و فقط وقتی پرواز می‌کند لو می‌رود.'}
+];
+const RARITY = {common:{label:'رایج',cls:'common',w:10}, uncommon:{label:'نسبتاً کمیاب',cls:'uncommon',w:5.5}, rare:{label:'کمیاب',cls:'rare',w:2.6}, legendary:{label:'افسانه‌ای',cls:'legendary',w:1}};
+const COATS = [
+ {id:'ginger', label:'نارنجی', fur:'#c88448', fur2:'#dea468', belly:'#f4dec0', stripe:'#8c4c2c'},
+ {id:'grey', label:'خاکستری', fur:'#91928b', fur2:'#bcbfb6', belly:'#e5e2d9', stripe:'#5f625c'},
+ {id:'black', label:'مشکی', fur:'#363735', fur2:'#595a57', belly:'#918f87', stripe:'#282724'},
+ {id:'white', label:'سفید', fur:'#d8d1c7', fur2:'#f2eee5', belly:'#faf7ee', stripe:'#b9ada0'},
+ {id:'choco', label:'شکلاتی', fur:'#916748', fur2:'#ab8366', belly:'#dbbd9f', stripe:'#644634'}
+];
+const QUEST_DEFS = [
+ {id:'observe', title:'ناظر پروانه‌ها', desc:'روی ۳ پروانه کلیک کن و پیداشون کن', target:3, reward:20,
+  icon:'<svg viewBox="0 0 64 52"><path d="M30 24 C14 2 2 10 6 24 C9 35 22 34 30 28 C42 34 55 35 58 24 C62 10 50 2 34 24Z" fill="#fff"/><ellipse cx="32" cy="28" rx="3.4" ry="13" fill="#7a4a12"/></svg>'},
+ {id:'plant', title:'باغبان کوچک', desc:'۵ گل توی باغ بکار', target:5, reward:20,
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21v-7"/><path d="M12 14c0-3.6 2.8-6 7.5-6 0 4.6-2.9 7-7.5 6zM12 11C12 7.6 9.6 5 5.5 5c0 4.4 2.7 6.8 6.5 6z"/></svg>'},
+ {id:'pet', title:'رفیق گربه', desc:'گربه رو ۳ بار نوازش کن', target:3, reward:15,
+  icon:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z"/></svg>'},
+ {id:'feed', title:'آشپز مهربان', desc:'۲ بار به گربه غذا بده', target:2, reward:15,
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.6-3.8 6-5.5 8.6-5.5.8 0 1.5.2 2.1.6L17.5 4c.7-.4 1.6.1 1.5.9l-.3 3.6c.4 1 .6 2.1.6 3.3 0 1.2-.2 2.3-.6 3.3l.3 3.6c.1.8-.8 1.3-1.5.9l-2.8-1.7c-.6.4-1.3.6-2.1.6C10 19 6.6 17.3 4 13.5z" fill="#fff" opacity=".35"/><circle cx="7.6" cy="11.4" r="1" fill="#fff"/></svg>'},
+ {id:'discover', title:'کاشف گونه‌های تازه', desc:'۱ گونه‌ی پروانه‌ی جدید کشف کن', target:1, reward:30,
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'}
+];
+
+/* ============ state ============ */
+const todayStr = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+function defaultState(){
+  const h=new Date().getHours(), m=new Date().getMonth();
+  const season = (m>=2&&m<=4)?'spring':(m>=5&&m<=7)?'summer':(m>=8&&m<=10)?'autumn':'winter';
+  const mode = (h>=20||h<6)?'night':(h>=17)?'dusk':'day';
+  return {
+    catName:'پنبه', coat:'ginger',
+    stats:{satiety:72, happy:65, energy:80},
+    sparkles:10,
+    discovered:{}, obs:{},
+    season, mode, sound:false,
+    streak:1, lastVisit:todayStr(),
+    quests:{date:todayStr(), counts:{}, claimed:[]},
+    flowers:14, plantings:[]
+  };
+}
+let S = defaultState();
+try{
+  const raw = localStorage.getItem('bf-sanctuary-v1');
+  if(raw){ const saved=JSON.parse(raw); S = Object.assign(defaultState(), saved); S.stats=Object.assign({satiety:72,happy:65,energy:80}, saved.stats||{}); }
+}catch(e){}
+function save(){ try{ localStorage.setItem('bf-sanctuary-v1', JSON.stringify(S)); }catch(e){} }
+
+/* streak & daily reset */
+(function daily(){
+  const t=todayStr();
+  if(S.lastVisit!==t){
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+    S.streak = (S.lastVisit===ys) ? (S.streak||1)+1 : 1;
+    S.lastVisit=t;
+  }
+  if(!S.quests || S.quests.date!==t) S.quests={date:t, counts:{}, claimed:[]};
+})();
+
+/* ============ sky decoration ============ */
+(function sky(){
+  const clouds=$('clouds'), stars=$('stars'), pollen=$('pollen');
+  for(let i=0;i<5;i++){
+    const c=document.createElement('div'); c.className='cloud';
+    const w=rand(90,190);
+    c.style.cssText=`width:${w}px;height:${w*0.34}px;top:${rand(4,24)}%;right:${rand(-10,105)}%;animation-duration:${rand(55,110)}s;animation-delay:-${rand(0,80)}s`;
+    c.innerHTML=`<span style="position:absolute;width:52%;height:170%;left:12%;top:-95%;background:inherit;border-radius:50%"></span><span style="position:absolute;width:38%;height:130%;right:10%;top:-60%;background:inherit;border-radius:50%"></span>`;
+    clouds.appendChild(c);
+  }
+  for(let i=0;i<50;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=rand(2.5,5);
+    s.style.cssText=`left:${rand(2,98)}%;top:${rand(2,48)}%;animation-delay:${rand(0,2.5)}s;width:${sz}px;height:${sz}px`;
+    stars.appendChild(s);
+  }
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div'); p.className='pollen';
+    const sz=rand(3,7);
+    p.style.cssText=`width:${sz}px;height:${sz}px;left:${rand(2,97)}%;bottom:${rand(8,45)}%;background:${pick(['#ffd76e','#ff9ec4','#ffffff','#c9b8ff'])};animation-duration:${rand(5,10)}s;animation-delay:-${rand(0,8)}s`;
+    pollen.appendChild(p);
+  }
+})();
+function buildSeasonFx(){
+  const box=$('seasonFx'); box.innerHTML='';
+  const kind=S.season==='winter'?'snow':S.season==='autumn'?'leaf':null;
+  if(!kind) return;
+  const n=kind==='snow'?32:14;
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');
+    const sz = kind==='snow'?rand(4,9):rand(8,16);
+    el.className='fxfall '+kind;
+    const extra=kind==='leaf'?`background:${pick(['#aa6538','#b8864d','#a26d43','#c9a765'])}`:'';
+    el.style.cssText=`left:${rand(0,98)}%;width:${sz}px;height:${kind==='snow'?sz:sz*0.8}px;animation-duration:${rand(9,20)}s;animation-delay:-${rand(0,18)}s;${extra}`;
+    box.appendChild(el);
+  }
+}
+
+/* ============ flower beds ============ */
+const garden=window.GardenScene;
+let ground, plots=[];
+const plantings=Array.isArray(S.plantings)?S.plantings:[];
+function flowerSVG(kind,c1,c2){
+  const leaves='<path fill="var(--plot-leaf)" d="M23 56Q11 44 3 46Q6 57 22 61ZM22 71Q30 56 42 56Q39 65 22 73Z"/><path d="M22 60l-15-11m16 22 13-11" stroke="var(--plot-stem)" stroke-width=".65" opacity=".7"/>';
+  let bloom='';
+  if(kind===1){
+    bloom='<path d="M23 41Q19 23 23 10M22 32Q14 24 12 22M22 34Q30 28 33 23" stroke="var(--plot-stem)" fill="none" stroke-width="1.5"/>';
+    for(const [x,y,angle] of [[22,8,-11],[23,14,10],[18,17,-27],[25,21,22],[13,20,-22],[30,23,30],[17,24,-23],[21,29,9],[33,19,25]]){
+      bloom+=`<g transform="translate(${x} ${y}) rotate(${angle})"><ellipse rx="3.5" ry="5.5" fill="${c1}"/><ellipse cx="-1" cy="-1.8" rx="1.8" ry="3" fill="${c2}" opacity=".78"/></g>`;
+    }
+  }else if(kind===2){
+    bloom=`<path d="M7 10Q13 14 15 9Q19 5 24 11Q28 5 33 10Q36 12 40 9Q40 25 31 30Q23 36 15 29Q8 25 7 10Z" fill="${c1}"/><path d="M10 13Q15 19 23 19Q31 19 37 12Q34 32 23 32Q12 30 10 13Z" fill="${c2}" fill-opacity=".43"/><path d="M15 18q1 7 5 10m3-9v11m7-12q-1 7-4 10" fill="none" stroke="${c1}" stroke-width="1.15"/>`;
+  }else{
+    for(let i=0;i<10;i++) bloom+=`<path d="M21 20Q16 10 19 5Q23 1 26 5Q29 13 24 20Z" fill="${i%3===0?c2:c1}" transform="rotate(${i*36} 23 21)"/>`;
+    bloom+='<circle cx="23" cy="21" r="6" fill="#a67838"/><circle cx="22" cy="20" r="4.5" fill="#d5ac53"/><path d="M20 19h.1m2-1h.1m3 1h.1m-3 3h.1m2 1h.1" stroke="#f0d68a" stroke-width="1.6" stroke-linecap="round"/>';
+  }
+  return `<svg viewBox="0 0 46 74" width="100%" height="100%" aria-hidden="true"><path d="M23 73C20 57 26 48 23 24" stroke="var(--plot-stem)" stroke-width="2.5" fill="none" stroke-linecap="round"/>${leaves}${bloom}</svg>`;
+}
+function colorPlot(plot){
+  const palette=SEASONS[S.season].flowers;
+  const [c1,c2]=palette[plot.color%palette.length];
+  plot.el.innerHTML=flowerSVG(plot.kind,c1,c2);
+}
+function placePlot(data,pop=false){
+  const box=garden.bloomBox(ground,data);
+  if(data.bed==='front'&&Math.abs(box.x-ground.w/2)<ground.navHalf+box.width/2+7) return false;
+  if(plots.some(p=>p.bed===data.bed&&Math.abs(p.x-box.x)<(p.width+box.width)*.5+7)) return false;
+  const el=document.createElement('div');
+  el.className='flower'+(pop?' pop':'');
+  el.style.cssText=`left:${box.x-box.width/2}px;top:${box.top}px;width:${box.width}px;height:${box.h}px`;
+  const plot={...data,...box,el,readyAt:performance.now()+(pop?650:0)};
+  colorPlot(plot); flowersEl.appendChild(el); plots.push(plot);
+  return true;
+}
+function plantInBed(x,y){
+  const bed=garden.bedAt(ground,x,y);
+  if(!bed) return 'bed';
+  if(plots.length>=ground.maxPlots) return 'space';
+  const data={bed,u:x/ground.w,d:garden.depth(ground,bed,y),size:rand(.2,.88),kind:Math.floor(rand(0,3)),color:Math.floor(rand(0,4))};
+  const box=garden.bloomBox(ground,data);
+  if(bed==='rear'&&butterflies.some(b=>Math.abs(box.x-b.x)<box.width/2+b.halfW+14&&b.y+b.halfH+b.halfW*.35+8>box.top)) return 'flight';
+  if(!placePlot(data,true)) return 'space';
+  plantings.push(data); S.plantings=plantings;
+  return null;
+}
+function layoutGarden(){
+  const w=scene.clientWidth,h=scene.clientHeight;
+  if(!w||!h) return;
+  ground=garden.layout(w,h);
+  ground.navHalf=$('bottomNav').offsetWidth/2;
+  scene.style.setProperty('--cat-width',ground.catW+'px');
+  scene.style.setProperty('--walk-bottom',(h-ground.walkY)+'px');
+  $('landscape').innerHTML=garden.landscape(ground);
+  flowersEl.replaceChildren(); plots=[];
+  for(const p of plantings) if(plots.length<ground.maxPlots) placePlot(p);
+  const count=clamp(Math.floor(w/96),3,15);
+  for(let i=0;i<count;i++){
+    const u=(i+.53)/count, type=(i*7)%3;
+    placePlot({bed:'rear',u,d:.22+(i*17%9)/13,size:.25+(i*11%8)/14,kind:type,color:i%4});
+    if(i%3!==1) placePlot({bed:'front',u:(i+.27)/count,d:.63+(i%5)/15,size:.3+(i%6)/12,kind:(type+1)%3,color:(i+2)%4});
+  }
+  for(const b of butterflies){ b.flower=null; b.rest=0; }
+}
+
+/* ============ butterflies ============ */
+let butterflies=[];
+function speciesById(id){ return SPECIES.find(s=>s.id===id); }
+function weightedSpecies(){
+  let total=0; const ws=[];
+  for(const sp of SPECIES){
+    let w=RARITY[sp.rarity].w;
+    if(sp.seasons.includes(S.season)) w*=2.6; else w*=0.45;
+    const t=sp.time;
+    if(t==='any') w*=1.15;
+    else if(t===S.mode) w*=2.4;
+    else if((t==='day'&&S.mode==='night')||(t==='night'&&S.mode==='day')) w*=0.15;
+    else w*=0.7;
+    ws.push(w); total+=w;
+  }
+  let r=Math.random()*total;
+  for(let i=0;i<SPECIES.length;i++){ r-=ws[i]; if(r<=0) return SPECIES[i]; }
+  return SPECIES[0];
+}
+function spawnButterfly(){
+  const sp=weightedSpecies();
+  const {w:W,h:H,skyTop}=ground;
+  const el=document.createElement('button');
+  const width=Math.min(W<=560?53:67,H*.14)*(sp.size||1), height=width*92/120;
+  el.type='button'; el.className='butterfly';
+  el.setAttribute('aria-label','مشاهدهٔ '+sp.name);
+  const beat=sp.id==='moth-moon'?rand(.12,.16):rand(.16,.23)*(sp.size||1);
+  el.style.cssText=`width:${width}px;height:${height}px;--wingbeat:${beat}s;--wingdelay:${rand(-190,0)}ms`;
+  el.innerHTML=bflySVG(sp,width,height,true);
+  const b={el,sp,halfW:width/2,halfH:height/2,
+    x:0,y:0,vx:rand(-35,35),vy:rand(-16,16),phase:rand(0,Math.PI*2),course:rand(0,Math.PI*2),speed:rand(.7,1.2),
+    flee:0,fleeX:0,fleeY:0,untilPerch:rand(5,15),rest:0,flower:null};
+  for(let i=0;i<24;i++){
+    b.x=rand(b.halfW+10,W-b.halfW-10);
+    b.y=rand(skyTop,Math.max(skyTop,Math.min(H*.54,flightFloor(b,b.x)-6)));
+    if(butterflies.every(other=>butterflyGap(b,other,b.x,b.y)>1)) break;
+    if(i===23) return;
+  }
+  drawButterfly(b,false);
+  bfliesEl.appendChild(el);
+  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();observeButterfly(b);});
+  el.addEventListener('click',e=>{if(e.detail===0){e.stopPropagation();observeButterfly(b);}});
+  butterflies.push(b);
+  return b;
+}
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function flightFloor(b,x){
+  const pad=b.halfH+b.halfW*.35+6;
+  let floor=ground.rearBottom-8-pad;
+  for(const plot of plots){
+    if(plot.bed!=='rear') continue;
+    const dx=Math.abs(plot.x-x)-(b.halfW+plot.width/2);
+    let limit=plot.top-pad;
+    if(plot===b.flower&&Math.abs(plot.x-x)<12){
+      limit+=(pad-b.halfH-2)*(1-Math.abs(plot.x-x)/12);
+    }
+    const influence=1-clamp(dx/30,0,1);
+    floor=Math.min(floor,floor+(limit-floor)*influence);
+  }
+  return Math.max(ground.skyTop,floor);
+}
+function butterflyGap(b,other,x,y){
+  return Math.hypot((other.x-x)/(b.halfW+other.halfW+4),(other.y-y)/(b.halfH+other.halfH+8));
+}
+function drawButterfly(b,glide){
+  const tilt=b.flower?0:clamp(b.vx*.34,-24,24);
+  b.el.classList.toggle('gliding',glide);
+  b.el.style.transform=`translate(${b.x-b.halfW}px,${b.y-b.halfH}px) rotate(${tilt}deg)`;
+}
+function updateButterflies(dt){
+  const {w:W,h:H,skyTop}=ground, now=performance.now();
+  for(const b of butterflies){
+    const step=dt*(reducedMotion.matches ? .48 : 1);
+    b.phase+=step*b.speed;
+    if(b.flee>0){ b.flee=Math.max(0,b.flee-step*3.6); b.flower=null; b.rest=0; }
+    else if(!b.leaving&&!b.flower&&(b.untilPerch-=step)<=0){
+      const targets=plots.filter(p=>p.bed==='rear'&&p.readyAt<=now&&p.x>b.halfW+8&&p.x<W-b.halfW-8&&
+        Math.abs(p.x-b.x)<150&&!butterflies.some(other=>other.flower===p));
+      b.flower=targets.length?pick(targets):null;
+      b.untilPerch=rand(6,14); b.approach=5;
+    }
+    if(b.flower&&(b.approach-=step)<=0){ b.flower=null; b.rest=0; }
+    if(b.rest>0){
+      b.rest-=step;
+      if(b.rest<=0){ b.flower=null; b.vy=-34; }
+      else { drawButterfly(b,true); continue; }
+    }
+    let vx=(Math.cos(b.phase*.48+b.course)*58+Math.cos(b.phase*2.2)*19)*b.speed;
+    let vy=Math.sin(b.phase*3.1)*23+(H*.37-b.y)*.38;
+    if(b.flower){
+      const {x:tx,top}=b.flower;
+      const dx=tx-b.x, ty=Math.min(top-b.halfH-2,flightFloor(b,tx));
+      vx=clamp(dx*2.6,-74,74);
+      vy=clamp((ty-b.y)*1.9,-60,60);
+      if(Math.abs(dx)<2.5&&Math.abs(ty-b.y)<2.5&&top-b.y<b.halfH+7){ b.rest=rand(1.45,2.8); b.approach=b.rest+1; }
+    }
+    const margin=b.halfW+6;
+    if(b.x<margin+12) vx=Math.max(vx,22);
+    if(b.x>W-margin-12) vx=Math.min(vx,-22);
+    if(b.y>flightFloor(b,b.x+vx*.34)-12&&!b.flower) vy=Math.min(vy,-30);
+    for(const other of butterflies){
+      if(other===b) continue;
+      const gap=butterflyGap(b,other,b.x,b.y);
+      if(gap<1.38){
+        vx+=Math.sign(b.x-other.x||1)*(1.38-gap)*58;
+        vy+=Math.sign(b.y-other.y||1)*(1.38-gap)*44;
+      }
+    }
+    const accel=b.flower?4:1.45;
+    b.vx+=(vx-b.vx)*step*accel+b.flee*b.fleeX*step*170;
+    b.vy+=(vy-b.vy)*step*accel+b.flee*b.fleeY*step*155;
+    let nx=clamp(b.x+b.vx*step,margin,W-margin);
+    const floor=flightFloor(b,nx);
+    const ny=clamp(Math.min(b.y+b.vy*step,Math.max(floor,b.y-76*step)),skyTop,Math.max(skyTop,b.y+95*step));
+    if(ny>floor+.1&&ny>flightFloor(b,b.x)+.1){
+      nx=b.x; b.vy=Math.min(b.vy,-30);
+    }else if(ny>floor+.1){
+      nx=b.x; b.vx*=.55; b.vy=Math.min(b.vy,-24);
+    }
+    const clearance=butterflies.every(other=>other===b||butterflyGap(b,other,nx,ny)>=Math.min(1,butterflyGap(b,other,b.x,b.y)));
+    if(clearance){ b.x=nx; b.y=ny; }
+    drawButterfly(b,b.rest>0||(!b.flower&&!b.flee&&Math.sin(b.phase*3.5)>.64));
+  }
+}
+function observeButterfly(b){
+  const sp=b.sp;
+  const isNew=!S.discovered[sp.id];
+  S.obs[sp.id]=(S.obs[sp.id]||0)+1;
+  if(isNew){
+    S.discovered[sp.id]=Date.now();
+    bumpQuest('discover',1);
+    addSparkles(15);
+  }
+  bumpQuest('observe',1);
+  const dir=b.x<scene.clientWidth/2?1:-1;
+  b.flee=1; b.fleeX=dir; b.fleeY=-1;
+  b.vx=dir*56; b.vy=-36;
+  if(isNew) chime([659,784,988,1319],.15);
+  else popSound();
+  openSpecies(sp, isNew);
+  refreshHUD(); renderGuide(); save();
+}
+function refreshVisitors(){
+  const b=butterflies.find(b=>!b.leaving&&!b.flower&&document.activeElement!==b.el);
+  if(!b||butterflies.some(b=>b.leaving)) return;
+  b.leaving=true;
+  b.el.classList.add('leaving');
+  b.el.tabIndex=-1;
+  setTimeout(()=>{
+    butterflies=butterflies.filter(other=>other!==b);
+    b.el.remove();
+    spawnButterfly();
+  },850);
+}
+setInterval(()=>{
+  const target=clamp(4+Math.floor(plots.length/6),4,ground.w<520?6:9);
+  if(butterflies.length<target) spawnButterfly();
+},2800);
+setInterval(refreshVisitors,19000);
+
+/* ============ cat ============ */
+const cat={x:0,targetX:null,state:'idle',timer:rand(2.5,5),sleeping:false};
+let yarn=null;
+function catW(){ return ground.catW; }
+function clampCatX(x){ return clamp(x,6,Math.max(6,ground.w-catW()-6)); }
+function catCenterX(){ return cat.x+catW()/2; }
+function catHeadX(){ return cat.x+catW()*(catFlip.classList.contains('face-left') ? .16 : .84); }
+function setCoat(){
+  const c=COATS.find(k=>k.id===S.coat)||COATS[0];
+  const r=document.documentElement.style;
+  r.setProperty('--fur',c.fur); r.setProperty('--fur2',c.fur2); r.setProperty('--belly',c.belly); r.setProperty('--stripe',c.stripe);
+  document.querySelectorAll('.swatch').forEach((el,i)=>el.classList.toggle('sel', COATS[i].id===S.coat));
+}
+const MEOWS=['میو!','میووو…','پُررر…','میو میو!'];
+let bubbleTimer=null;
+function sayMeow(txt,ms){
+  catBubble.textContent=txt||pick(MEOWS);
+  catBubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(()=>catBubble.classList.remove('show'), ms||1650);
+}
+function pounceAnim(){
+  catWrap.classList.remove('pouncing'); void catWrap.offsetWidth;
+  catWrap.classList.add('pouncing');
+  setTimeout(()=>catWrap.classList.remove('pouncing'),520);
+}
+function updateCat(dt){
+  if(cat.x===0) cat.x=clampCatX(scene.clientWidth*.44);
+  if(cat.sleeping||catWrap.classList.contains('eating')){
+    catFlip.classList.remove('walking');
+    catWrap.style.left=cat.x+'px';
+    return;
+  }
+  cat.timer-=dt;
+  if(cat.state==='idle'&&cat.timer<=0){
+    const visitor=butterflies.find(b=>b.flower&&Math.abs(b.x-catHeadX())<catW()*.38);
+    if(yarn) cat.state='play';
+    else if(visitor&&Math.random()<.55){
+      catWrap.classList.add('watching');
+      cat.timer=rand(1.4,3);
+      setTimeout(()=>catWrap.classList.remove('watching'),1200);
+    }else{
+      cat.targetX=clampCatX(cat.x+rand(-ground.w*.27,ground.w*.27));
+      cat.state='wander';
+    }
+  }
+  let tx=null;
+  if(cat.state==='play'&&yarn){
+    const playX=yarn.x+yarnEl.offsetWidth/2;
+    const offset=playX-catCenterX();
+    const dir=Math.abs(offset)<catW()*.12?(catFlip.classList.contains('face-left')?-1:1):Math.sign(offset);
+    catFlip.classList.toggle('face-left',dir<0);
+    tx=playX-catW()*(dir<0 ? .14 : .86)-dir*12;
+  }else if(cat.state==='wander') tx=cat.targetX;
+  if(tx!==null){
+    tx=clampCatX(tx);
+    const dx=tx-cat.x, dist=Math.abs(dx);
+    if(dist<10){
+      if(cat.state==='play'&&yarn){
+        pounceAnim();
+        yarn.hits++;
+        yarn.vx=(catFlip.classList.contains('face-left')?-1:1)*rand(95,145);
+        if(yarn.hits>=4) endPlay();
+      }
+      cat.state='idle'; catFlip.classList.remove('walking'); cat.timer=yarn?.65:rand(2.5,5);
+    }else{
+      const strolling=cat.state==='wander';
+      const pace=(strolling?67:115)*clamp(dist/38,.55,1);
+      cat.x+=Math.sign(dx)*Math.min(dist,pace*dt);
+      if(strolling) catFlip.classList.toggle('face-left',dx<0);
+      catFlip.classList.toggle('trotting',!strolling);
+      catFlip.classList.add('walking');
+    }
+  }
+  if(yarn){
+    yarn.x+=yarn.vx*dt;
+    const limit=scene.clientWidth-58;
+    if(yarn.x<16||yarn.x>limit){ yarn.x=clamp(yarn.x,16,limit); yarn.vx*=-.65; }
+    yarn.vx*=Math.pow(.24,dt);
+    yarn.angle+=yarn.vx*dt*3;
+    yarnEl.style.left=yarn.x+'px'; yarnEl.style.transform=`rotate(${yarn.angle}deg)`;
+  }
+  catWrap.style.left=cat.x+'px';
+}
+function endPlay(){
+  if(yarnEl){ yarnEl.style.display='none'; }
+  yarn=null; if(cat.state==='play') cat.state='idle';
+  catFlip.classList.remove('walking');
+}
+function startPlay(){
+  if(cat.sleeping){ wakeCat(); }
+  if(yarn){ endPlay(); }
+  const W=ground.w;
+  const dir=catCenterX()<W/2?1:-1;
+  yarn={x:clamp(catCenterX()+dir*catW()*.57,16,W-58),vx:dir*38,hits:0,angle:0};
+  yarnEl.style.left=yarn.x+'px'; yarnEl.style.transform='none';
+  yarnEl.style.display='block';
+  cat.state='play'; cat.timer=.1;
+  addStat('happy',12); addStat('energy',-10);
+  bumpQuest('play',1);
+  chime([523,659,784],.12);
+}
+function feedCat(){
+  if(cat.sleeping) wakeCat();
+  fishEl.style.display='block';
+  fishEl.style.left=clamp(catHeadX()-fishEl.offsetWidth/2,4,scene.clientWidth-fishEl.offsetWidth-4)+'px';
+  catWrap.classList.remove('eating'); void catWrap.offsetWidth;
+  catWrap.classList.add('eating');
+  setTimeout(()=>catWrap.classList.remove('eating'),1250);
+  setTimeout(()=>{ fishEl.style.display='none'; },1500);
+  addStat('satiety',26); addStat('happy',5);
+  bumpQuest('feed',1);
+  sayMeow(pick(['میوم! ماهی؟','نوش جان… میو','عالیه!']));
+  if(S.sound){ toneFish(); }
+  save();
+}
+function petCat(fromPanel){
+  addStat('happy',9);
+  bumpQuest('pet',1);
+  if(!cat.sleeping){
+    sayMeow('پُررر…',900);
+    purrSound();
+    catWrap.classList.remove('leaning'); void catWrap.offsetWidth;
+    catWrap.classList.add('leaning');
+    setTimeout(()=>catWrap.classList.remove('leaning'),680);
+  }
+  save();
+}
+function toggleSleep(){
+  if(cat.sleeping){ wakeCat(); }
+  else{
+    cat.sleeping=true; endPlay();
+    catWrap.classList.add('sleeping');
+    catFlip.classList.remove('walking');
+    $('careSleep').classList.add('active');
+    sayMeow('میو… خوابم میاد',1400);
+    toast(S.catName+' خوابید؛ انرژیش داره پر می‌شه');
+  }
+  save();
+}
+function wakeCat(){
+  cat.sleeping=false;
+  catWrap.classList.remove('sleeping');
+  $('careSleep').classList.remove('active');
+  sayMeow('میو! بیدار شدم');
+}
+catWrap.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(!cat.sleeping) petCat(); });
+
+/* ============ stats ============ */
+function addStat(k,v){ S.stats[k]=clamp((S.stats[k]||50)+v,0,100); renderStats(); }
+function renderStats(){
+  const set=(bar,val,v)=>{ $(bar).style.width=v+'%'; $(val).textContent=toFa(v); };
+  set('barSat','valSat',S.stats.satiety);
+  set('barHap','valHap',S.stats.happy);
+  set('barEne','valEne',S.stats.energy);
+}
+setInterval(()=>{
+  if(cat.sleeping){ S.stats.energy=clamp(S.stats.energy+2.6,0,100); S.stats.satiety=clamp(S.stats.satiety-0.12,0,100); }
+  else{
+    S.stats.satiety=clamp(S.stats.satiety-0.14,0,100);
+    S.stats.energy=clamp(S.stats.energy-0.08,0,100);
+    const drift=(50-S.stats.happy)*0.004;
+    S.stats.happy=clamp(S.stats.happy+drift,0,100);
+  }
+  renderStats();
+},1000);
+setInterval(save,6000);
+
+/* ============ sparkles currency ============ */
+function addSparkles(n){
+  S.sparkles=(S.sparkles||0)+n;
+  refreshHUD();
+}
+function refreshHUD(){
+  const found=Object.keys(S.discovered||{}).length;
+  $('chipSpecies').textContent=toFa(found)+'/'+toFa(12);
+  $('chipSparkles').textContent=toFa(S.sparkles||0);
+  $('chipStreak').textContent=toFa(S.streak||1);
+  $('guideSub').textContent = found>=12 ? 'آفرین! همه‌ی گونه‌ها رو پیدا کردی — باغ مال توئه' : `پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه — تا حالا ${toFa(found)} از ۱۲ تا`;
+}
+function scheduleSparkle(){
+  setTimeout(()=>{
+    const box=$('sparkles');
+    const el=document.createElement('div'); el.className='sparkle-pick';
+    el.innerHTML=`<svg viewBox="0 0 24 24" width="44" height="44"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" fill="#f6c453" stroke="#fff" stroke-width="1"/></svg>`;
+    el.style.left=rand(8,88)+'%'; el.style.top=rand(16,55)+'%';
+    box.appendChild(el);
+    const kill=setTimeout(()=>el.remove(),13000);
+    el.addEventListener('pointerdown', e=>{
+      e.stopPropagation(); clearTimeout(kill); el.remove();
+      addSparkles(5); save();
+      burst(e.clientX,e.clientY,12,['#ffd76e','#ffb84d']);
+      chime([988,1175,1568],.13);
+      toast('+۵ جرقه جمع کردی');
+    });
+    scheduleSparkle();
+  }, rand(16000,30000));
+}
+
+/* ============ quests ============ */
+function bumpQuest(id,n){
+  if(!S.quests.counts) S.quests.counts={};
+  S.quests.counts[id]=(S.quests.counts[id]||0)+n;
+  renderQuests(); save();
+}
+function renderQuests(){
+  const list=$('questList'); list.innerHTML='';
+  QUEST_DEFS.forEach(q=>{
+    const cur=Math.min(S.quests.counts[q.id]||0,q.target);
+    const done=cur>=q.target;
+    const claimed=(S.quests.claimed||[]).includes(q.id);
+    const row=document.createElement('div'); row.className='quest';
+    row.innerHTML=`
+      <div class="qicon">${q.icon}</div>
+      <div class="qmain">
+        <div class="qt">${q.title}</div>
+        <div class="qd">${q.desc} — ${toFa(cur)}/${toFa(q.target)} &nbsp;•&nbsp; جایزه: ${toFa(q.reward)} جرقه</div>
+        <div class="qbar"><i style="width:${(cur/q.target*100)}%"></i></div>
+      </div>`;
+    const btn=document.createElement('button');
+    btn.className='btn gold claim-btn';
+    if(claimed){ btn.textContent='گرفته شد'; btn.disabled=true; }
+    else if(done){ btn.textContent='دریافت جایزه'; btn.addEventListener('click',()=>{
+      S.quests.claimed.push(q.id); addSparkles(q.reward); save(); renderQuests();
+      chime([784,988,1175],.14);
+      toast('آفرین! '+toFa(q.reward)+' جرقه به جیبت اضافه شد');
+      const r=btn.getBoundingClientRect(); burst(r.left+r.width/2,r.top,14,['#ffd76e','#ff9ec4']);
+    });}
+    else { btn.textContent='در حال انجام…'; btn.disabled=true; btn.classList.remove('gold'); btn.classList.add('ghost'); }
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+/* ============ guide ============ */
+function renderGuide(){
+  const grid=$('guideGrid'); grid.innerHTML='';
+  SPECIES.forEach(sp=>{
+    const known=!!S.discovered[sp.id];
+    const card=document.createElement('div');
+    card.className='species-card'+(known?'':' unknown');
+    const seasonsTxt=sp.seasons.map(s=>SEASONS[s].label).join('، ');
+    card.innerHTML=`
+      <div style="opacity:${known?1:.28};filter:${known?'none':'grayscale(1)'}">${bflySVG(sp,74,60)}</div>
+      <div class="nm">${known?sp.name:'؟؟؟'}</div>
+      <div class="rl">${known?sp.habitat:'هنوز توی باغ پیداش نکردی'}</div>
+      <span class="badge ${known?RARITY[sp.rarity].cls:'locked'}">${known?RARITY[sp.rarity].label:(sp.seasons.includes(S.season)?'این فصل دیده می‌شه':'فصل دیگه‌ای میاد')}</span>`;
+    if(known) card.addEventListener('click',()=>{ closeSheets(); openSpecies(sp,false); });
+    grid.appendChild(card);
+  });
+}
+/* ============ species modal ============ */
+function openSpecies(sp,isNew){
+  $('spBigFly').innerHTML=bflySVG(sp,150,116);
+  $('spNewBadge').style.display=isNew?'block':'none';
+  $('spName').textContent=sp.name;
+  $('spLatin').textContent=sp.latin;
+  const b=$('spBadge'); b.textContent=RARITY[sp.rarity].label; b.className='badge '+RARITY[sp.rarity].cls;
+  $('spFact').textContent=sp.fact;
+  const timeTxt = sp.time==='day'?'روزها فعال است':sp.time==='night'?'شب‌ها فعال است':sp.time==='dusk'?'هنگام غروب می‌آید':'همه‌ی روز دیده می‌شود';
+  const obs=S.obs[sp.id]||0;
+  $('spMeta').innerHTML=
+    `<span class="meta-chip">فصل: ${sp.seasons.map(s=>SEASONS[s].label).join('، ')}</span>`+
+    `<span class="meta-chip">${timeTxt}</span>`+
+    `<span class="meta-chip">زیستگاه: ${sp.habitat}</span>`+
+    `<span class="meta-chip">تا حالا ${toFa(obs)} بار دیدیش</span>`;
+  $('speciesModal').classList.add('show');
+}
+$('spClose').addEventListener('click',()=>$('speciesModal').classList.remove('show'));
+$('speciesModal').addEventListener('pointerdown',e=>{ if(e.target.id==='speciesModal') $('speciesModal').classList.remove('show'); });
+
+/* ============ scene interaction ============ */
+scene.addEventListener('pointerdown', e=>{
+  if(e.target.closest('header')||e.target.closest('#bottomNav')||e.target.closest('#careRail')||e.target.closest('.sheet')||e.target.closest('.overlay')||e.target.closest('button')) return;
+  const r=scene.getBoundingClientRect();
+  const x=e.clientX-r.left, y=e.clientY-r.top;
+  const error=plantInBed(x,y);
+  if(error){
+    if(error!=='bed'||y>ground.rearTop-24){
+      toast(error==='bed'?'گل‌ها فقط توی باغچه، دو طرف مسیر کاشته می‌شن':error==='flight'?'بذار پروانه از اینجا رد بشه':'بین گل‌ها کمی فاصله بذار');
+    }
+    return;
+  }
+  bumpQuest('plant',1);
+  popSound();
+  const rip=document.createElement('div'); rip.className='ripple';
+  rip.style.cssText=`left:${x}px;top:${y}px;width:32px;height:32px`;
+  scene.appendChild(rip); setTimeout(()=>rip.remove(),850);
+  save();
+});
+
+/* ============ particles ============ */
+function burst(x,y,n,colors){
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div'); s.className='burst-p';
+    const sz=rand(5,11), heart=Math.random()<0.45, col=pick(colors&&colors.length?colors:['#ff7eb0','#ffd76e']);
+    if(heart) s.innerHTML=`<svg width="${sz+4}" height="${sz+4}" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z" fill="${col}"/></svg>`;
+    else s.style.cssText+=`width:${sz}px;height:${sz}px;border-radius:50%;background:${col}`;
+    s.style.left=x+'px'; s.style.top=y+'px';
+    document.body.appendChild(s);
+    const ang=rand(0,Math.PI*2), dist=rand(40,150);
+    const dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist-rand(10,60);
+    s.animate([
+      {transform:'translate(-50%,-50%) scale(1) rotate(0deg)',opacity:1},
+      {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy+90}px)) scale(.3) rotate(${rand(-160,160)}deg)`,opacity:0}
+    ],{duration:rand(750,1300),easing:'cubic-bezier(.22,.8,.36,1)'}).onfinish=()=>s.remove();
+  }
+}
+
+/* ============ sound ============ */
+let audioCtx=null;
+function ac(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(freq,t0,dur,vol,type){
+  const ctx=ac(), o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||'sine'; o.frequency.value=freq;
+  const start=ctx.currentTime+t0;
+  g.gain.setValueAtTime(0,start);
+  g.gain.linearRampToValueAtTime(vol,start+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+  o.connect(g).connect(ctx.destination); o.start(start); o.stop(start+dur+0.05);
+}
+function chime(notes,vol){ if(!S.sound) return; notes.forEach((f,i)=>tone(f,i*0.09,0.9,vol||0.14)); }
+function popSound(){ if(!S.sound) return; tone(rand(520,700),0,0.25,0.07); }
+function toneFish(){ tone(340,0,.18,.1,'triangle'); tone(520,.12,.25,.1,'triangle'); }
+function purrSound(){
+  if(!S.sound) return;
+  try{
+    const ctx=ac(), o=ctx.createOscillator(), g=ctx.createGain(), lfo=ctx.createOscillator(), lg=ctx.createGain();
+    o.type='sawtooth'; o.frequency.value=52;
+    lfo.frequency.value=24; lg.gain.value=0.05;
+    g.gain.setValueAtTime(0.0001,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.11,ctx.currentTime+0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.5);
+    lfo.connect(lg).connect(g.gain);
+    const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=240;
+    o.connect(f).connect(g).connect(ctx.destination);
+    o.start(); lfo.start(); o.stop(ctx.currentTime+1.6); lfo.stop(ctx.currentTime+1.6);
+  }catch(e){}
+}
+function birdChirp(){
+  if(!S.sound) return;
+  const base=rand(2200,3400);
+  tone(base,0,.12,.035); tone(base*1.25,.14,.1,.03); tone(base*.9,.26,.16,.025);
+}
+setInterval(()=>{ if(Math.random()<0.55) birdChirp(); },9000);
+$('btnSound').addEventListener('click',()=>{
+  S.sound=!S.sound; save();
+  $('soundWaves').setAttribute('opacity',S.sound?'1':'0.35');
+  if(S.sound){ ac(); chime([659,784,988],.14); toast('صدای باغ روشن شد'); setTimeout(birdChirp,700); }
+  else toast('صدا خاموش شد');
+});
+
+/* ============ mode & season ============ */
+function applyMode(){
+  document.body.dataset.mode=S.mode;
+  $('modeLbl').textContent=MODE_LABEL[S.mode];
+}
+function applySeason(){
+  document.body.dataset.season=S.season;
+  $('seasonLbl').textContent=SEASONS[S.season].label;
+  buildSeasonFx();
+}
+$('btnMode').addEventListener('click',()=>{
+  const i=MODES.indexOf(S.mode);
+  S.mode=MODES[(i+1)%MODES.length];
+  applyMode(); save();
+  refreshVisitors();
+  toast(S.mode==='night'?'شب شد؛ شاپرک ماه بیرون می‌آد':S.mode==='dusk'?'غروب؛ وقت پروانه‌ی فیروزه‌ایه':'روز؛ باغ پر نوره');
+  chime(S.mode==='night'?[392,494,587]:[587,740,880],.11);
+});
+$('btnSeason').addEventListener('click',()=>{
+  const keys=Object.keys(SEASONS);
+  S.season=keys[(keys.indexOf(S.season)+1)%keys.length];
+  applySeason(); save();
+  for(const plot of plots) colorPlot(plot);
+  if(butterflies.length<(ground.w<520?6:9)) spawnButterfly();
+  else refreshVisitors();
+  toast('فصل '+SEASONS[S.season].label+' از راه رسید');
+  chime([659,784,1047],.12);
+});
+$('btnZen').addEventListener('click',()=>{
+  document.body.classList.add('zen');
+  closeSheets(); $('speciesModal').classList.remove('show');
+  toast('حالت آرامش — فقط باغ، گربه و پروانه‌ها');
+});
+$('btnZenExit').addEventListener('click',()=>document.body.classList.remove('zen'));
+
+/* ============ sheets / nav ============ */
+const sheets={cat:$('sheetCat'),guide:$('sheetGuide'),quests:$('sheetQuests')};
+function closeSheets(){
+  Object.values(sheets).forEach(s=>s.classList.remove('show'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  $('navGarden').classList.add('active');
+}
+function openSheet(name){
+  closeSheets();
+  sheets[name].classList.add('show');
+  const map={cat:'navCat',guide:'navGuide',quests:'navQuests'};
+  $(map[name]).classList.add('active');
+  if(name==='cat'){ renderStats(); }
+  if(name==='guide'){ renderGuide(); }
+  if(name==='quests'){ renderQuests(); }
+}
+$('navGarden').addEventListener('click',closeSheets);
+$('navGuide').addEventListener('click',()=>openSheet('guide'));
+$('navQuests').addEventListener('click',()=>openSheet('quests'));
+$('navCat').addEventListener('click',()=>openSheet('cat'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
+
+/* care rail + panel buttons */
+$('careFeed').addEventListener('click',feedCat);
+$('panelFeed').addEventListener('click',feedCat);
+$('carePlay').addEventListener('click',startPlay);
+$('panelPlay').addEventListener('click',startPlay);
+$('carePet').addEventListener('click',()=>petCat());
+$('panelPet').addEventListener('click',()=>petCat(true));
+$('careSleep').addEventListener('click',toggleSleep);
+
+/* coat swatches + name */
+(function coats(){
+  const box=$('coatSwatches');
+  COATS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='swatch'; b.title=c.label; b.setAttribute('aria-label',c.label);
+    b.style.background=`linear-gradient(145deg, ${c.fur2}, ${c.fur})`;
+    b.addEventListener('click',()=>{
+      S.coat=c.id; setCoat(); save();
+      sayMeow('میو! رنگ جدیدم چطوره؟');
+      chime([659,880],.12);
+    });
+    box.appendChild(b);
+  });
+})();
+$('inCatName').addEventListener('input',e=>{
+  S.catName=e.target.value.trim()||'پنبه'; save();
+});
+$('inCatName').addEventListener('change',()=>{ toast('سلام '+S.catName+'!'); });
+
+/* ============ toast ============ */
+const toastEl=$('toast'); let toastTimer=null;
+function toast(msg){
+  toastEl.textContent=msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600);
+}
+
+/* ============ main loop ============ */
+let lastT=performance.now();
+function loop(t){
+  const dt=Math.min(0.05,(t-lastT)/1000); lastT=t;
+  updateButterflies(dt);
+  updateCat(dt);
+  requestAnimationFrame(loop);
+}
+
+/* ============ init ============ */
+applyMode(); applySeason();
+$('soundWaves').setAttribute('opacity',S.sound?'1':'0.35');
+$('inCatName').value=S.catName||'پنبه';
+catFlip.innerHTML=catSVG();
+$('catAvatar').innerHTML=catSVG(true);
+setCoat();
+layoutGarden();
+cat.x=clampCatX((ground.w-ground.catW)*.55);
+catWrap.style.left=cat.x+'px';
+for(let i=0;i<5;i++) spawnButterfly();
+renderStats(); renderQuests(); renderGuide(); refreshHUD();
+if(+S.stats.satiety<25) setTimeout(()=>sayMeow('میو… گرسنمه'),2500);
+else setTimeout(()=>sayMeow('میو! خوش اومدی به باغ'),1600);
+setTimeout(()=>toast(S.streak>1?('بازگشتت رو جشن می‌گیریم — '+toFa(S.streak)+' روز پیاپی!'):'به پناهگاه خوش اومدی — باغچه‌های دو طرف مسیر جای گل کاشتنه'),3200);
+scheduleSparkle();
+requestAnimationFrame(loop);
+window.addEventListener('resize',()=>{
+  if(ground.w===scene.clientWidth&&ground.h===scene.clientHeight) return;
+  const before=ground;
+  layoutGarden();
+  cat.x=clampCatX(cat.x*ground.w/before.w);
+  if(cat.targetX!==null) cat.targetX=clampCatX(cat.targetX*ground.w/before.w);
+  catWrap.style.left=cat.x+'px';
+  for(const b of butterflies){
+    b.x=clamp(b.x*ground.w/before.w,b.halfW+6,ground.w-b.halfW-6);
+    b.y=clamp(b.y*ground.h/before.h,ground.skyTop,flightFloor(b,b.x));
+    drawButterfly(b,false);
+  }
+});
+window.addEventListener('beforeunload',save);
+})();
+</script>
+</body>
+</html>
