@@ -1,0 +1,32 @@
+name: Build Tauri desktop mate (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tauri-mate/**'
+      - '.github/workflows/build-tauri-mate.yml'
+
+jobs:
+  build:
+    name: Build exe (cargo, no bundler)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build release exe
+        working-directory: tauri-mate/src-tauri
+        run: cargo build --release
+      - name: Rename exe
+        working-directory: tauri-mate/src-tauri
+        run: |
+          New-Item -ItemType Directory -Force -Path ..\dist | Out-Null
+          Copy-Item target\release\butterfly-garden-mate.exe ..\dist\ButterflyGardenMate.exe -Force
+          Get-ChildItem ..\dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ButterflyGardenMate-Tauri-windows
+          path: tauri-mate/dist/*.exe
+          if-no-files-found: error

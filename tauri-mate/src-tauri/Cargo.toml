@@ -1,0 +1,15 @@
+[package]
+name = "butterfly-garden-mate"
+version = "0.2.0"
+description = "Desktop mate: garden butterflies fly over the Windows desktop"
+authors = ["Butterfly Garden"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+serde_json = "1"
+rfd = "0.15"
