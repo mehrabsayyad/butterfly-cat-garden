@@ -1897,8 +1897,10 @@ function loadImg(src){
   if(wpCache.img[src]) return Promise.resolve(wpCache.img[src]);
   return new Promise((resolve,reject)=>{
     const img=new Image();
-    img.onload=()=>{ wpCache.img[src]=img; resolve(img); };
-    img.onerror=reject;
+    let done=false;
+    const timer=setTimeout(()=>{ if(!done){ done=true; reject(new Error('img timeout')); } },12000);
+    img.onload=()=>{ if(done) return; done=true; clearTimeout(timer); wpCache.img[src]=img; resolve(img); };
+    img.onerror=()=>{ if(done) return; done=true; clearTimeout(timer); reject(new Error('img load failed')); };
     img.src=src;
   });
 }
@@ -2095,8 +2097,14 @@ function renderWallpaperSheet(){
   });
   const [W,H]=wpSize();
   $('wpPreview').alt='در حال ساخت پیش‌نمایش…';
+  const tok=(renderWallpaperSheet._tok=(renderWallpaperSheet._tok||0)+1);
   renderWallpaper(Math.round(W/4),Math.round(H/4),wpTheme,true).then(url=>{
+    if(tok!==renderWallpaperSheet._tok) return;
     $('wpPreview').src=url; $('wpPreview').alt='پیش‌نمایش والپیپر '+WP_MODES[wpTheme].label;
+  }).catch(()=>{
+    if(tok!==renderWallpaperSheet._tok) return;
+    $('wpPreview').alt='ساخت پیش‌نمایش نشد — کمی صبر کن و دوباره تلاش کن';
+    toast('ساخت پیش‌نمایش والپیپر نشد؛ دوباره تلاش کن');
   });
 }
 document.querySelectorAll('#wpOrients button').forEach(b=>{
@@ -2150,8 +2158,11 @@ function wpRng(seed){ let s=seed>>>0; return ()=>{ s=(Math.imul(s,1664525)+10139
 const wpBFlyCache={};
 function wpBFlyImg(sp){
   if(!wpBFlyCache[sp.id]){
-    const svg=bflySVG(sp,640,490);
-    wpBFlyCache[sp.id]=loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+    let svg=bflySVG(sp,640,490);
+    if(svg.indexOf('xmlns=')<0) svg=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+    const p=loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+    p.catch(()=>{ if(wpBFlyCache[sp.id]===p) delete wpBFlyCache[sp.id]; });
+    wpBFlyCache[sp.id]=p;
   }
   return wpBFlyCache[sp.id];
 }
@@ -2163,12 +2174,21 @@ function wpCatSVGString(){
   s=s.split('var(--fur2)').join(coat.fur2).split('var(--fur)').join(coat.fur)
    .split('var(--belly)').join(coat.belly).split('var(--stripe)').join(coat.stripe);
   s=s.replace('width="100%" height="100%"','width="1120" height="664"');
+  if(s.indexOf('xmlns=')<0) s=s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
   return s;
 }
 let wpCatImgP=null;
-function wpCatImg(){ if(!wpCatImgP) wpCatImgP=loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wpCatSVGString())); return wpCatImgP; }
+function wpCatImg(){
+  if(!wpCatImgP){
+    const p=loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wpCatSVGString()));
+    p.catch(()=>{ if(wpCatImgP===p) wpCatImgP=null; });
+    wpCatImgP=p;
+  }
+  return wpCatImgP;
+}
 async function wpCatSilhouette(){
-  const img=await wpCatImg();
+  let img;
+  try{ img=await wpCatImg(); }catch(e){ return null; }
   const c=document.createElement('canvas'); c.width=img.naturalWidth||1120; c.height=img.naturalHeight||664;
   const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
   x.globalCompositeOperation='source-in'; x.fillStyle='rgba(26,17,38,.94)'; x.fillRect(0,0,c.width,c.height);
@@ -2350,7 +2370,8 @@ function wpPaperSVG(W,H){
     ${sprigs}</svg>`;
 }
 async function wpDrawButterfly(ctx,sp,cx,cy,size,angle,glowCol){
-  const img=await wpBFlyImg(sp);
+  let img;
+  try{ img=await wpBFlyImg(sp); }catch(e){ return; }
   const w=size, h=size*(img.naturalHeight||490)/(img.naturalWidth||640);
   ctx.save(); ctx.translate(cx,cy); ctx.rotate(angle||0);
   if(glowCol){
@@ -2444,23 +2465,27 @@ async function renderWallpaper(W,H,theme,forPreview){
       await wpDrawButterfly(ctx,byId('monarch'),W*.7,H*.23,W*.075,-.2,null);
       await wpDrawButterfly(ctx,byId('peacock'),W*.45,H*.34,W*.125,-.08,'rgba(255,214,130,.5)');
       await wpDrawButterfly(ctx,byId('sulphur'),W*.18,H*.3,W*.055,.25,null);
-      const cat=await wpCatImg(), cw=W*(portrait?.58:.27), ch=cw*(cat.naturalHeight||664)/(cat.naturalWidth||1120);
-      ctx.save(); ctx.shadowColor='rgba(30,44,26,.45)'; ctx.shadowBlur=W*.012; ctx.shadowOffsetY=H*.012;
-      ctx.drawImage(cat,W*(portrait?.21:.6),H*.985-ch,cw,ch); ctx.restore();
+      try{
+        const cat=await wpCatImg(), cw=W*(portrait?.58:.27), ch=cw*(cat.naturalHeight||664)/(cat.naturalWidth||1120);
+        ctx.save(); ctx.shadowColor='rgba(30,44,26,.45)'; ctx.shadowBlur=W*.012; ctx.shadowOffsetY=H*.012;
+        ctx.drawImage(cat,W*(portrait?.21:.6),H*.985-ch,cw,ch); ctx.restore();
+      }catch(e){/* scene still renders without the cat */}
     } else if(effMode==='night'){
       await wpDrawButterfly(ctx,byId('winter-moth'),W*.18,H*.3,W*.07,.2,'rgba(210,225,255,.35)');
       await wpDrawButterfly(ctx,byId('moth-moon'),W*.52,H*.37,W*.155,-.06,'rgba(190,255,205,.55)');
       await wpDrawButterfly(ctx,byId('sable'),W*.8,H*.46,W*.06,.3,'rgba(210,225,255,.25)');
-      const sil=await wpCatSilhouette(), cw=W*(portrait?.55:.26), ch=cw*sil.height/sil.width;
-      ctx.save(); ctx.shadowColor='rgba(0,0,10,.6)'; ctx.shadowBlur=W*.01; ctx.shadowOffsetY=H*.01;
-      ctx.drawImage(sil,W*.07,H*.99-ch,cw,ch); ctx.restore();
+      const sil=await wpCatSilhouette();
+      if(sil){ const cw=W*(portrait?.55:.26), ch=cw*sil.height/sil.width;
+        ctx.save(); ctx.shadowColor='rgba(0,0,10,.6)'; ctx.shadowBlur=W*.01; ctx.shadowOffsetY=H*.01;
+        ctx.drawImage(sil,W*.07,H*.99-ch,cw,ch); ctx.restore(); }
     } else { /* dusk */
       await wpDrawButterfly(ctx,byId('monarch'),W*.16,H*.26,W*.065,-.25,'rgba(255,180,120,.4)');
       await wpDrawButterfly(ctx,byId('hummingbird-moth'),W*.68,H*.3,W*.075,.15,'rgba(255,200,140,.4)');
       await wpDrawButterfly(ctx,byId('turquoise'),W*.38,H*.4,W*.15,-.05,'rgba(110,230,215,.6)');
-      const sil=await wpCatSilhouette(), cw=W*(portrait?.58:.28), ch=cw*sil.height/sil.width;
-      ctx.save(); ctx.shadowColor='rgba(20,8,24,.65)'; ctx.shadowBlur=W*.01; ctx.shadowOffsetY=H*.01;
-      ctx.drawImage(sil,W*(portrait?.22:.66),H*.985-ch,cw,ch); ctx.restore();
+      const sil=await wpCatSilhouette();
+      if(sil){ const cw=W*(portrait?.58:.28), ch=cw*sil.height/sil.width;
+        ctx.save(); ctx.shadowColor='rgba(20,8,24,.65)'; ctx.shadowBlur=W*.01; ctx.shadowOffsetY=H*.01;
+        ctx.drawImage(sil,W*(portrait?.22:.66),H*.985-ch,cw,ch); ctx.restore(); }
     }
     wpFinish(ctx,W,H,theme,S.catName+'، کنار باغ پروانه‌ها');
   }
