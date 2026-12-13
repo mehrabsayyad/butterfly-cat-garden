@@ -1,0 +1,12 @@
+{
+  "app": "butterfly-garden-desktop-mate",
+  "version": 1,
+  "exportedAt": "2026-01-01T00:00:00.000Z",
+  "species": ["monarch", "common-blue", "sulphur", "painted-lady"],
+  "cat": {
+    "name": "پنبه",
+    "coat": "ginger",
+    "colors": { "fur": "#c88448", "fur2": "#dea468", "belly": "#f4dec0", "stripe": "#8c4c2c" }
+  },
+  "season": "spring"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "butterfly-garden-mate",
+  "version": "1.0.0",
+  "description": "Desktop mate: butterflies from your garden fly over the Windows desktop",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "app.butterflygarden.mate",
+    "productName": "Butterfly Garden Mate",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "ButterflyGardenMate-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "ButterflyGardenMate-${version}.exe"
+    }
+  }
+}

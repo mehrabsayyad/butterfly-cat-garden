@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butterfly Garden Mate</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:transparent}
+  body{font-family:'Vazirmatn',Tahoma,sans-serif;-webkit-user-select:none;user-select:none}
+  #stage{position:fixed;inset:0;overflow:hidden}
+  .bfly{position:absolute;top:0;left:0;will-change:transform;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(30,20,40,.35))}
+  .bfly .butterfly-art{display:block}
+  .butterfly-art.in-flight .bf-wing{transform-box:view-box;transform-origin:60px 49px;animation:wingbeat var(--wingbeat,.2s) var(--wingdelay,0ms) ease-in-out infinite}
+  .butterfly-art.in-flight .bf-right{animation-name:wingbeatRight}
+  @keyframes wingbeat{0%,100%{transform:scaleX(1)}43%{transform:scaleX(.22) skewY(6deg)}64%{transform:scaleX(.4)}}
+  @keyframes wingbeatRight{0%,100%{transform:scaleX(.94)}39%{transform:scaleX(.3) skewY(-6deg)}65%{transform:scaleX(.45)}}
+  .bfly.perched{--wingbeat:1.5s}
+  .bfly.perched .butterfly-art{filter:saturate(1.05)}
+  #cat{position:absolute;width:190px;height:113px;will-change:left,top;pointer-events:none}
+  #catFlip{width:100%;height:100%;transition:transform .25s ease}
+  #catFlip.face-left{transform:scaleX(-1)}
+  #cat .cat-tail{transform-box:view-box;transform-origin:81px 107px;animation:tailWag 3.6s ease-in-out infinite}
+  @keyframes tailWag{0%,100%{transform:rotate(-3deg)}45%{transform:rotate(8deg)}70%{transform:rotate(2deg)}}
+  #cat .cat-leg{transform-box:fill-box;transform-origin:50% 13%}
+  #cat.walking .cat-leg{animation:catStep .5s ease-in-out infinite}
+  #cat.walking .step-b{animation-delay:-.27s}
+  @keyframes catStep{0%,100%{transform:rotate(-9deg)}46%{transform:rotate(10deg)}70%{transform:rotate(3deg) translateY(-2px)}}
+  #cat .cat-eye{transform-origin:center;transform-box:fill-box;animation:blink 5.2s infinite}
+  @keyframes blink{0%,88%,95%,100%{transform:scaleY(1)}91%{transform:scaleY(.08)}}
+  #cat .cat-torso{transform-box:fill-box;transform-origin:center bottom;animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scaleY(1.02)}}
+  #cat.pouncing #catFlip{animation:pounce .5s ease-out}
+  #cat.pouncing #catFlip.face-left{animation:pounceL .5s ease-out}
+  @keyframes pounce{0%,100%{transform:none}20%{transform:translateY(3px) scaleY(.92)}52%{transform:translateY(-16px) rotate(-6deg)}78%{transform:translateY(-2px) rotate(2deg)}}
+  @keyframes pounceL{0%,100%{transform:scaleX(-1)}20%{transform:scaleX(-1) translateY(3px) scaleY(.92)}52%{transform:scaleX(-1) translateY(-16px) rotate(6deg)}78%{transform:scaleX(-1) translateY(-2px) rotate(-2deg)}}
+  #cat.pet #catFlip{animation:petLean .6s ease-out}
+  @keyframes petLean{45%{transform:rotate(-8deg) translateY(-2px)}}
+  #cat.pet #catFlip.face-left{animation:petLeanL .6s ease-out}
+  @keyframes petLeanL{45%{transform:scaleX(-1) rotate(8deg) translateY(-2px)}}
+  #cat.sleeping .cat-standing,#cat.sleeping .cat-eye{display:none}
+  #cat.sleeping .cat-rest{display:initial}
+  #cat .cat-rest{display:none}
+  #cat.sleeping #catFlip{animation:none}
+  #bubble{position:absolute;z-index:30;background:#fffff4;color:#45513a;font-weight:700;font-size:13px;padding:6px 13px;border-radius:16px 16px 4px 16px;box-shadow:0 6px 16px rgba(30,20,40,.3);opacity:0;transform:scale(.6) translateY(8px);transition:all .28s cubic-bezier(.34,1.7,.5,1);pointer-events:none;white-space:nowrap}
+  #bubble.show{opacity:1;transform:scale(1) translateY(0)}
+  #tag{position:absolute;z-index:5;background:rgba(38,28,58,.72);color:#ffe9f4;font-size:12.5px;font-weight:600;padding:8px 16px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px)}
+  .burst-p{position:fixed;z-index:40;pointer-events:none;will-change:transform,opacity}
+  @media (prefers-reduced-motion:reduce){
+    .butterfly-art .bf-wing,#cat .cat-tail,#cat .cat-leg,#cat .cat-eye,#cat .cat-torso{animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="tag" style="display:none">کالکشن باغ پیدا نشد — فایل garden-collection.json رو از سینی سیستم وارد کن</div>
+  <div id="cat">
+    <div id="bubble"></div>
+    <div id="catFlip"></div>
+  </div>
+  <div id="bflies"></div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- species (ids match the web garden) ---------- */
+const SPECIES=[
+ {id:'sulphur',name:'پروانه‌ی لیمویی',size:1},{id:'common-blue',name:'پروانه‌ی آبی گندم‌زار',size:.95},
+ {id:'monarch',name:'پروانه‌ی شهریار',size:1.1},{id:'purple-emperor',name:'امپراتور بنفش',size:1.15},
+ {id:'painted-lady',name:'بانوی رنگ‌شده',size:1},{id:'swallowtail',name:'دم‌چلچله‌ای',size:1.2},
+ {id:'moth-moon',name:'شاپرک ماه',size:1.25},{id:'white-cabbage',name:'سفید بال‌کلم',size:.9},
+ {id:'fiery',name:'پروانه‌ی آتشین',size:.8},{id:'turquoise',name:'اقیانوس فیروزه‌ای',size:1.3},
+ {id:'golden',name:'پروانه‌ی خورشید طلایی',size:1.1},{id:'sable',name:'شب‌پره‌ی قهوه‌ای',size:.95},
+ {id:'peacock',name:'پروانه‌ی چشم‌طاووسی',size:1.05},{id:'red-admiral',name:'دریاسالار سرخ',size:1},
+ {id:'clouded-yellow',name:'ابری زرد',size:.95},{id:'comma',name:'پروانه‌ی ویرگولی',size:1},
+ {id:'silver-fritillary',name:'صدفی نقره‌فام',size:1.15},{id:'hummingbird-moth',name:'شاپرک مرغ‌مگس‌خوار',size:.85},
+ {id:'winter-moth',name:'شاپرک برفی',size:.9},{id:'mountain-white',name:'سفید کوهستان',size:1}
+];
+const byId={}; SPECIES.forEach(s=>byId[s.id]=s);
+const DEMO=['monarch','common-blue','sulphur','painted-lady'];
+
+/* ---------- butterfly art (same natural-history SVGs as the garden) ---------- */
+const wingShapes={
+ leaf:['M-1 3C-16 3-39-4-49-26Q-55-34-52-45Q-42-41-34-40C-21-39-10-26-1-13Z','M-1-1C-16-12-41-14-48 4Q-45 10-45 16Q-44 25-33 27Q-24 38-18 28Q-4 24-1 10Z'],
+ round:['M-1 2C-16 4-40-5-47-21Q-56-38-44-41C-29-47-12-29-1-13Z','M-1-1C-15-12-39-13-46 3Q-50 13-41 22Q-38 29-28 29Q-20 34-12 26Q-2 23-1 10Z'],
+ monarch:['M-1 2C-15 5-36-8-45-21Q-60-42-48-44C-35-47-10-26-1-13Z','M-1-1C-20-11-38-14-44-1C-51 12-41 29-28 31Q-8 35-1 10Z'],
+ brush:['M-1 3C-17 5-38-6-46-13L-47-19Q-52-20-51-27Q-56-32-52-40Q-45-46-39-41Q-25-39-19-29L-1-13Z','M-1-1C-15-12-38-13-44 0Q-49 8-45 13Q-48 20-39 22Q-39 30-29 28Q-26 35-17 29Q-7 32-1 11Z'],
+ tail:['M-1 3C-20 5-42-7-51-26Q-58-37-55-45Q-43-42-35-40Q-18-31-1-13Z','M-1-1C-16-15-39-14-44 0Q-49 9-42 15Q-43 24-36 23L-41 38Q-41 44-37 40L-28 27Q-22 33-16 28Q-7 31-1 10Z'],
+ moth:['M-1 2C-18 5-41-4-55-22Q-64-32-51-36C-36-40-14-27-1-10Z','M-1-1C-18-14-40-12-49 3Q-54 18-38 26C-22 36-6 26-1 11Z'],
+ white:['M-1 2C-17 5-38-3-47-20Q-59-39-47-43C-30-48-12-27-1-13Z','M-1-1C-16-13-39-13-45 1C-51 15-39 29-27 30Q-9 33-1 10Z'],
+ morpho:['M-1 2C-16 4-41-3-52-18Q-65-37-52-44C-38-53-12-25-1-13Z','M-1-1C-15-13-38-12-49-2Q-56 7-50 14Q-52 21-43 24Q-41 31-32 29Q-26 36-18 30Q-8 32-1 11Z']
+};
+const wingStyles={
+ sulphur:['leaf','#e8e88b','#b6be53','#78803e'],'common-blue':['round','#9bbcde','#4e75a2','#413a36'],
+ monarch:['monarch','#f8a444','#c65721','#242423'],'purple-emperor':['brush','#5a65a1','#3c323b','#201f24'],
+ 'painted-lady':['brush','#e59a66','#b95a3f','#332923'],swallowtail:['tail','#f4e3a0','#cfb866','#2b2b28'],
+ 'moth-moon':['moth','#b5a296','#715347','#594941'],'white-cabbage':['white','#f7f3da','#c8c4ac','#46413e'],
+ fiery:['round','#f69048','#ab492d','#412f29'],turquoise:['morpho','#66d6eb','#285aa9','#202738'],
+ golden:['white','#f7c65f','#d18a36','#46352a'],sable:['round','#8b7057','#483729','#342620'],
+ peacock:['brush','#c0392b','#5c1f16','#2c1410'],'red-admiral':['brush','#8c2f36','#2c1e2e','#1d1420'],
+ 'clouded-yellow':['white','#ffd94d','#e08a2d','#7a4a1e'],comma:['brush','#d97e2e','#6e3a14','#3a2410'],
+ 'silver-fritillary':['monarch','#e8823a','#8c4a22','#3a2412'],hummingbird-moth:['moth','#a8703a','#4e3018','#3a2517'],
+ 'winter-moth':['moth','#b8b0a4','#5f574c','#454033'],'mountain-white':['white','#ffffff','#c3cede','#5a6474']
+};
+const path=(d,fill,extra)=>'<path d="'+d+'" fill="'+fill+'" '+(extra||'')+'/>';
+const stroke=(d,color,w,op)=>path(d,'none','stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" opacity="'+(op==null?1:op)+'"');
+const dots=(pts,color)=>pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+color+'"/>').join('');
+const veins='M0-5Q-20-17-44-42M-13-12Q-27-29-28-34M-14-12Q-35-11-49-29M-7-10Q-21-1-42-12M-2 1Q-17 0-41 0M-7 3Q-21 8-43 15M-5 7Q-16 19-33 29M-4 11Q-7 22-16 31';
+function spots(x,y,r,warm){ warm=warm||'#bb784e';
+ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+warm+'" stroke="#ded1b8" stroke-width="1.2"/>'+
+ '<circle cx="'+x+'" cy="'+y+'" r="'+(r*.73).toFixed(2)+'" fill="#302423"/>'+
+ '<path d="M'+(x-r*.38)+' '+(y+r*.22)+'q'+(r*.52)+' '+(r*.12)+' '+(r*.66)+' '+(-r*.61)+'q'+(r*.21)+' '+(r*.68)+' '+(-r*.66)+' '+(r*.61)+'" fill="#dfd9c9"/>'; }
+function markings(id){
+ const D={
+  sulphur:()=>stroke('M-49-36Q-24-20-5-8M-45 7Q-24 14-5 7','#fbf4ae',1.25,.52)+dots([[-26,-19,1.6],[-28,9,2.1]],'#bb9244'),
+  'common-blue':()=>stroke('M-54-44Q-60-20-40-10M-46-1Q-58 16-39 26Q-19 40-7 20','#f3eedf',4,.9),
+  monarch:()=>stroke(veins,'#28231f',1.8)+dots([[-49,-40,1.25],[-47,-34,1.15],[-43,-28,1.2],[-39,-22,1.15],[-34,-16,1.1],[-42,5,1.2],[-41,11,1.15],[-38,17,1.25],[-33,22,1.15],[-27,25,1.1],[-18,26,1.05]],'#fff6df'),
+  'purple-emperor':()=>path('M-35-40Q-27-28-23-21L-28-19Q-36-27-40-39ZM-36-12L-31-17-26-14-30-9ZM-38 0Q-24 9-12 5L-13 10Q-25 15-41 7Z','#e4ded0')+spots(-25,22,4.2,'#9f7349'),
+  'painted-lady':()=>path('M-53-42L-37-43-27-32-25-23-33-24-40-15-50-23ZM-30-17L-22-19-15-11-23-9ZM-21-3L-17-6-11-2-14 1Z','#332923')+path('M-49-34L-44-37-39-34-43-30ZM-40-29L-37-34-32-32-34-27ZM-46-22L-43-26-39-24-41-20Z','#f5e8cf')+dots([[-39,9,2.4],[-34,15,2.5],[-26,19,2.65],[-17,20,2.25]],'#423027'),
+  swallowtail:()=>path('M-58-43Q-47-33-46-25T-34-13L-43-8-54-15ZM-37-34L-32-30-31-22-35-24ZM-22-23L-15-20-14-12-22-15ZM-46 10Q-36 24-14 18L-8 24Q-25 36-42 26Z','#2b2b28')+stroke(veins,'#3f3c2c',1.45,.86)+stroke('M-39 18Q-28 25-16 22','#749bad',2.9)+dots([[-12,24,3.6]],'#c76648'),
+  'moth-moon':()=>stroke('M-58-32Q-33-24-20-9M-50 11Q-34 22-12 13','#e2cabe',5,.8)+stroke('M-58-29Q-33-19-21-7M-49 14Q-34 26-13 16','#67483d',1.8,.9)+spots(-34,-19,7)+spots(-29,13,8.3),
+  'white-cabbage':()=>path('M-57-45Q-48-45-39-41Q-38-36-29-28Q-42-29-49-22Z','#46413e')+dots([[-32,-18,2.7],[-26,-9,2.4],[-38,1,1.7]],'#514b45'),
+  fiery:()=>path('M-46 3Q-26 9-3-2L-5 17Q-26 30-40 19Z','#52392f')+stroke('M-44 12Q-37 23-24 25Q-16 26-10 20','#ee854a',3.8)+dots([[-42,-31,2.3],[-35,-25,2.3],[-29,-30,2],[-30,-16,2.5],[-22,-20,2.1],[-18,-11,1.9]],'#482b25'),
+  turquoise:()=>stroke('M-55-45Q-64-37-52-18Q-46-9-33-6M-50-1Q-60 10-49 17Q-46 27-32 30Q-23 35-11 26','#202738',5.4)+dots([[-53,-39,1.4],[-55,-32,1.2],[-52,-26,1.15]],'#e0e5d7'),
+  golden:()=>stroke('M-50-45Q-58-34-48-18Q-43-9-33-6M-45-1Q-55 13-42 22Q-29 36-13 23','#46352a',5.2)+dots([[-29,-18,2.9],[-24,12,2.5]],'#a45430'),
+  sable:()=>stroke('M-49-35Q-41-21-22-14M-43 5Q-34 19-14 19','#a76b42',8,.83)+dots([[-42,-27,2.55],[-36,-22,2.7],[-29,-17,2.55],[-36,12,2],[-28,16,2],[-19,17,1.8]],'#30241c')+dots([[-42,-27,.7],[-36,-22,.7],[-29,-17,.7]],'#e5d3b1'),
+  peacock:()=>stroke('M-52-40Q-40-20-12-10M-48-4Q-30 14-8 16','#2c1410',7)+spots(-30,-22,6.5,'#7a4a8c')+spots(-26,10,5.5,'#3a6a9c')+dots([[-44,-34,1.4],[-46,-28,1.3],[-40,14,1.3]],'#f5e8cf'),
+  'red-admiral':()=>path('M-46-30L-30-38-14-24-28-14Z','#a8232e')+path('M-40 6Q-26 14-10 12L-12 20Q-28 24-42 14Z','#a8232e')+dots([[-48,-40,1.6],[-44,-36,1.5],[-40,-32,1.4]],'#f2ede2'),
+  'clouded-yellow':()=>stroke('M-52-42Q-58-20-40-8M-46-2Q-52 14-38 24Q-20 32-6 18','#e0a53c',4.5)+dots([[-28,-14,2.4],[-26,8,2]],'#8c5a1e'),
+  comma:()=>path('M-30 4q4-3 3-8-4 0-5 4 3 1 2 4Z','#f2ede2')+stroke(veins,'#4a2c12',1.2,.7)+dots([[-38,-24,2],[-30,-18,1.8],[-36,10,1.8]],'#4a2c12'),
+  'silver-fritillary':()=>stroke('M-50-32Q-30-22-10-14M-46-8Q-28 2-8 6M-42 8Q-26 18-10 18','#e8e2d4',2.6)+stroke(veins,'#3a2412',1.4,.8),
+  'hummingbird-moth':()=>stroke('M-56-30Q-34-22-14-12M-52-6Q-32 4-12 8','#d9c39a',4.6)+stroke('M-54-27Q-34-19-15-10M-50-3Q-31 7-13 10','#4e3018',1.6),
+  'winter-moth':()=>stroke('M-52-30Q-30-20-8-10M-50-10Q-30 0-8 4M-48 10Q-30 18-10 18','#ded6c4',2.2)+dots([[-30,-12,1.6],[-28,6,1.5]],'#454033'),
+  'mountain-white':()=>path('M-57-45Q-48-45-39-41Q-38-36-29-28Q-42-29-49-22Z','#3a4450')+dots([[-32,-18,2.7],[-26,-9,2.4]],'#3a4450')
+ };
+ return (D[id]||(()=>''))();
+}
+let artId=0;
+function butterflySVG(sp,w){
+  const st=wingStyles[sp.id]||wingStyles.monarch, shape=st[0], light=st[1], shade=st[2], edge=st[3];
+  const front=wingShapes[shape][0], back=wingShapes[shape][1], moth=shape==='moth';
+  const id='w'+(++artId), h=Math.round(w*92/120);
+  const wing=(side,flip)=>'<g class="bf-wing '+side+'"><g transform="translate(60 49) scale('+flip+' 1)">'+
+    path(back,'url(#'+id+'-back)','stroke="'+edge+'" stroke-width="'+(moth?1.1:1.6)+'"')+
+    path(front,'url(#'+id+'-front)','stroke="'+edge+'" stroke-width="'+(sp.id==='monarch'?3.7:1.6)+'"')+
+    '<g clip-path="url(#'+id+'-clip)">'+markings(sp.id)+stroke(veins,edge,.75,.36)+stroke('M-45-37Q-29-33-13-18M-39-1Q-23-4-10 1','#fff7e1',1,.26)+'</g></g></g>';
+  return '<svg class="butterfly-art in-flight" viewBox="0 0 120 92" width="'+w+'" height="'+h+'" aria-hidden="true">'+
+   '<defs><linearGradient id="'+id+'-front" x1="0" y1="0" x2=".92" y2="1"><stop stop-color="'+light+'"/><stop offset=".32" stop-color="'+light+'"/><stop offset="1" stop-color="'+shade+'"/></linearGradient>'+
+   '<linearGradient id="'+id+'-back" x1="0" y1="1" x2=".92" y2="0"><stop stop-color="'+light+'"/><stop offset="1" stop-color="'+shade+'"/></linearGradient>'+
+   '<clipPath id="'+id+'-clip">'+path(front,'black')+path(back,'black')+'</clipPath></defs>'+
+   wing('bf-left',1)+wing('bf-right',-1)+
+   '<g transform="translate(60 49)">'+
+   stroke('M-2-6Q-5-17-14-21M2-6Q5-17 14-21',edge,moth?1.45:1.05)+
+   (moth?stroke('M-5-12l-4 0m2-3-5 0m3-2-5-1m19 6 4 0m-2-3 5 0m-3-2 5-1',edge,1.05):dots([[-14,-21,1.15],[14,-21,1.15]],edge))+
+   '<path d="M0-8C'+(moth?'8 -8 7 6':'4 -8 4 6')+' 0 22C'+(moth?'-7 6 -8 -8':'-4 6 -4 -8')+' 0-8Z" fill="'+(moth?'#7b6253':'#302b25')+'"/>'+
+   '<circle cy="-7" r="'+(moth?3.7:2.6)+'" fill="'+edge+'"/>'+
+   stroke('M0-4v13','#ebdec2',.8,.46)+'</g></svg>';
+}
+
+/* ---------- cat art ---------- */
+const DEFAULT_COAT={fur:'#c88448',fur2:'#dea468',belly:'#f4dec0',stripe:'#8c4c2c'};
+let COAT=Object.assign({},DEFAULT_COAT);
+function catSVG(){
+  const C=COAT, id='cat'+(++artId);
+  const mark=(d,w,op)=>stroke(d,C.stripe,w||3,op==null?.6:op);
+  const body='M72 105C70 85 84 68 110 64C140 60 154 76 179 67Q188 64 198 58Q210 62 215 77C225 93 215 112 206 121Q191 133 163 122Q137 116 114 130C93 141 74 124 72 105Z';
+  const face='M183 53L181 27Q181 20 187 22Q201 26 210 40Q226 35 238 42Q250 30 263 30Q269 29 266 36L260 56Q267 66 263 77Q262 86 251 92Q241 100 224 98Q211 99 202 91L195 89Q182 81 182 70Q179 63 183 53Z';
+  const leg=(cls,d,fill)=>'<g class="cat-leg '+cls+'">'+path(d,fill,'stroke="'+C.stripe+'" stroke-opacity=".38" stroke-width=".85"')+'</g>';
+  return '<svg class="cat-art" viewBox="0 0 280 166" width="100%" height="100%" role="img" aria-label="گربه">'+
+   '<defs><linearGradient id="'+id+'-coat" x1=".24" y1="0" x2=".59" y2="1"><stop stop-color="'+C.fur2+'"/><stop offset=".52" stop-color="'+C.fur+'"/><stop offset="1" stop-color="'+C.stripe+'"/></linearGradient>'+
+   '<linearGradient id="'+id+'-shade" x2=".18" y2="1"><stop stop-color="'+C.stripe+'"/><stop offset="1" stop-color="'+C.fur+'"/></linearGradient>'+
+   '<radialGradient id="'+id+'-cream" cx=".55" cy=".38" r=".62"><stop stop-color="'+C.belly+'"/><stop offset=".78" stop-color="'+C.belly+'"/><stop offset="1" stop-color="'+C.fur2+'"/></radialGradient>'+
+   '<radialGradient id="'+id+'-iris" cx=".48" cy=".38" r=".68"><stop stop-color="#dfc783"/><stop offset=".73" stop-color="#a2a970"/><stop offset="1" stop-color="#666a42"/></radialGradient>'+
+   '<clipPath id="'+id+'-body">'+path(body,'black')+'</clipPath><clipPath id="'+id+'-head">'+path(face,'black')+'</clipPath></defs>'+
+   '<g class="cat-tail">'+stroke('M83 107Q55 115 37 98Q24 86 25 65Q26 47 13 48',C.stripe,14,.8)+stroke('M83 107Q55 115 37 98Q24 86 25 65Q26 47 13 48','url(#'+id+'-coat)',12)+
+     mark('M72 107l1 6m-12-6-1 6m-9-9-3 5m-8-11-4 4m-3-13-6 2m2-12-6 1m6-12-6-1m4-9-5 2m-1-9-4 5',3.25,.84)+'</g>'+
+   '<g class="cat-standing">'+
+     leg('step-a','M102 102Q117 100 116 119L101 140Q100 147 109 150Q113 155 105 156H93Q87 155 89 149L91 132Z','url(#'+id+'-shade)')+
+     leg('step-b','M204 100Q217 99 216 112L215 140Q214 145 223 148Q229 154 222 155H209Q204 153 203 148L201 127Z','url(#'+id+'-shade)')+'</g>'+
+   '<g class="cat-torso">'+path(body,'url(#'+id+'-coat)','stroke="'+C.stripe+'" stroke-opacity=".37" stroke-width=".9"')+
+     '<g clip-path="url(#'+id+'-body)">'+path('M84 139Q105 113 133 113Q157 118 177 115Q191 111 195 85L219 80L229 137Z','url(#'+id+'-cream)','opacity=".71"')+
+     mark('M93 69q8 6 11 17m6-22q10 8 13 23m3-22q9 8 12 22m4-19q10 9 12 19m5-17q8 7 12 14m8-16q8 6 12 13M76 87q9 1 17 9m-17 5q9 0 17 8m42-15q15 4 20 9m-16 1q12 3 17 7',4.3,.65)+'</g></g>'+
+   '<g class="cat-standing">'+
+     leg('step-b','M103 88C118 88 127 101 121 115Q117 126 106 133L107 147Q114 148 118 152Q122 158 113 159H99Q92 158 93 152L91 137Q91 132 96 121Q78 109 85 97Q91 89 103 88Z','url(#'+id+'-coat)')+
+     leg('step-a','M192 90Q204 90 211 102Q212 111 206 126L207 145Q215 148 219 152Q224 158 216 159H204Q197 159 196 152L190 129Q184 116 185 105Q184 96 192 90Z','url(#'+id+'-cream)')+'</g>'+
+   '<g class="cat-rest">'+path('M82 112Q94 97 119 104Q133 109 135 132Q154 137 174 133Q184 127 199 130Q218 131 221 141Q225 151 208 153L107 153Q81 154 79 135Q78 121 82 112Z','url(#'+id+'-coat)','stroke="'+C.stripe+'" stroke-opacity=".49" stroke-width="1"')+
+     path('M154 141Q179 139 190 135Q203 132 210 135Q225 138 220 146Q216 152 199 151L162 151Z','url(#'+id+'-cream)')+
+     mark('M85 113q14 2 21 9m-24 1q13 1 20 10m-21 1q12 1 16 9m102-7-2 11m9-11-2 10m8-8-1 7',2.65,.69)+'</g>'+
+   '<g class="cat-head">'+path(face,'url(#'+id+'-coat)','stroke="'+C.stripe+'" stroke-opacity=".45" stroke-width=".95"')+
+     '<g clip-path="url(#'+id+'-head)">'+path('M186 49L185 27Q196 30 204 42ZM244 46Q255 33 263 34L256 53Z','#b58277')+
+     path('M191 69Q205 69 212 78Q223 74 230 77Q242 70 253 72L269 79Q260 105 224 103Q201 102 191 84Z','url(#'+id+'-cream)')+
+     mark('M196 45q9 1 14 12m1-15q6 4 9 13m2-15 4 13m7-13-1 13m7-11-2 11M183 59q9 1 14 7m-14 2q9 1 15 7m62-14q-5 1-9 4',2.8,.72)+'</g>'+
+     '<g class="cat-eye">'+
+       path('M199 64Q208 56 221 62Q217 71 210 71Q203 70 199 64Z','url(#'+id+'-iris)','stroke="#3d3127" stroke-width="1.15"')+path('M210 61.1q1.9 3.7 0 7.4q-1.9-3.7 0-7.4Z','#2e2b24')+dots([[209.3,63.3,1.05]],'#fff6da')+
+       path('M239 62Q246 55 257 60Q253 67 247 67Q242 67 239 62Z','url(#'+id+'-iris)','stroke="#3d3127" stroke-width="1.15"')+path('M248.9 58.5q1.7 3.3 0 6.6q-1.7-3.3 0-6.6Z','#2e2b24')+dots([[247.2,61.3,1.05]],'#fff6da')+'</g>'+
+     '<g class="cat-lids" style="display:none">'+stroke('M199 64q9 7 22-2m18 0q8 5 18-2','#694935',1.8)+'</g>'+
+     path('M227 75Q235 71 243 74Q242 78 236 81Q231 79 227 75Z','#a97368','stroke="#784e48" stroke-width=".78"')+
+     stroke('M236 80l.2 4q-6 5-12 1m12-1q5 3 10-1','#67473b',.9,.85)+
+     stroke('M223 80Q204 72 186 75M220 83Q201 80 182 85M220 86Q202 87 191 95M246 80Q263 73 277 76M248 83Q264 80 279 84M247 86Q263 86 273 93','#5e4b3d',.74,.68)+
+   '</g></svg>';
+}
+
+/* ---------- state ---------- */
+const stage=$('stage'), bfliesEl=$('bflies'), catEl=$('cat'), catFlip=$('catFlip'), bubble=$('bubble'), tag=$('tag');
+let W=innerWidth||1280, H=innerHeight||720;
+let floorY=H;               /* local y of the top of the taskbar / work area */
+let unit=1;
+let paused=false;
+let allowed=[];             /* species objects allowed to fly */
+let hasCollection=false;
+let catName='پنبه';
+let butterflies=[];
+let bubbleTimer=null;
+
+const MEOWS=['میو!','میووو…','پُررر…','میو میو!','میو! پروانه رو دیدی؟'];
+function say(txt){
+  bubble.textContent=txt||pick(MEOWS);
+  bubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(()=>bubble.classList.remove('show'),1700);
+}
+function burst(x,y,n,colors){
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div'); s.className='burst-p';
+    const sz=rand(6,13), col=pick(colors||['#ff7eb0','#ffd76e','#fff3c4']);
+    if(Math.random()<.5){
+      s.innerHTML='<svg width="'+(sz+5)+'" height="'+(sz+5)+'" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z" fill="'+col+'"/></svg>';
+    } else {
+      s.style.cssText+='width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+col;
+    }
+    s.style.left=x+'px'; s.style.top=y+'px';
+    document.body.appendChild(s);
+    const ang=rand(0,Math.PI*2), dist=rand(40,140);
+    const dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist-rand(10,50);
+    s.animate([
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+      {transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+(dy+90)+'px)) scale(.3) rotate('+rand(-150,150)+'deg)',opacity:0}
+    ],{duration:rand(750,1250),easing:'cubic-bezier(.22,.8,.36,1)'}).onfinish=()=>s.remove();
+  }
+}
+
+/* ---------- butterflies ---------- */
+function spawnButterfly(sp,x,y){
+  sp=sp||pick(allowed.length?allowed:DEMO.map(id=>byId[id]));
+  const bw=Math.round(62*(sp.size||1)*unit);
+  const el=document.createElement('div');
+  el.className='bfly';
+  el.innerHTML=butterflySVG(sp,bw);
+  bfliesEl.appendChild(el);
+  const b={
+    el,sp,w:bw,h:Math.round(bw*92/120),
+    x:x!=null?x:rand(60,Math.max(140,W-60)),
+    y:y!=null?y:rand(H*.15,H*.55),
+    vx:rand(-40,40),vy:rand(-20,20),
+    phase:rand(0,Math.PI*2),speed:rand(.8,1.25),
+    state:'fly',timer:rand(4,10),flee:0,fx:0,fy:0
+  };
+  butterflies.push(b);
+  return b;
+}
+function removeButterfly(b){ b.el.remove(); butterflies=butterflies.filter(o=>o!==b); }
+function updateButterflies(dt,t){
+  const topLim=26, botLim=Math.max(topLim+60,floorY-54);
+  for(const b of butterflies){
+    b.phase+=dt*2.2*b.speed;
+    b.timer-=dt;
+    if(b.state==='fly' && b.timer<=0 && Math.random()<.6){
+      b.state='perch'; b.timer=rand(3.5,9);
+      b.px=rand(50,W-50); b.py=rand(H*.18,Math.max(H*.3,floorY-140));
+      b.el.classList.add('perched');
+    } else if(b.state==='perch'){
+      const dx=b.px-b.x, dy=b.py-b.y;
+      b.x+=dx*Math.min(1,dt*1.4); b.y+=dy*Math.min(1,dt*1.4);
+      b.vx*= .9; b.vy*=.9;
+      if(b.timer<=0){ b.state='fly'; b.el.classList.remove('perched'); b.timer=rand(5,11); }
+      b.el.style.transform='translate('+(b.x-b.w/2)+'px,'+(b.y-b.h/2+Math.sin(t*.001+b.phase)*1.5)+'px) rotate('+(Math.sin(b.phase*.7)*4)+'deg)';
+      continue;
+    }
+    if(b.flee>0){
+      b.vx+=b.fx*520*dt; b.vy+=b.fy*420*dt-60*dt; b.flee-=dt;
+    } else {
+      b.vx+=Math.sin(b.phase*1.6)*36*dt*b.speed;
+      b.vy+=Math.cos(b.phase*2.1)*26*dt*b.speed;
+    }
+    const sp=Math.hypot(b.vx,b.vy), max=120*b.speed, min=34*b.speed;
+    if(sp>max){ b.vx*=max/sp; b.vy*=max/sp; }
+    else if(sp<min&&sp>.01){ b.vx*=min/sp; b.vy*=min/sp; }
+    b.x+=b.vx*dt; b.y+=b.vy*dt+Math.sin(b.phase*3)*22*dt;
+    if(b.x<30){b.x=30;b.vx=Math.abs(b.vx);}
+    if(b.x>W-30){b.x=W-30;b.vx=-Math.abs(b.vx);}
+    if(b.y<topLim){b.y=topLim;b.vy=Math.abs(b.vy);}
+    if(b.y>botLim){b.y=botLim;b.vy=-Math.abs(b.vy);}
+    const tilt=clamp(b.vx*.14,-24,24);
+    b.el.style.transform='translate('+(b.x-b.w/2)+'px,'+(b.y-b.h/2)+'px) rotate('+tilt+'deg)';
+  }
+}
+
+/* ---------- cat ---------- */
+const cat={x:0,tx:null,state:'idle',timer:rand(2,4),energy:75,target:null};
+function catW(){ return catEl.offsetWidth||190; }
+function catH(){ return catEl.offsetHeight||113; }
+function clampCatX(x){ return clamp(x,4,Math.max(4,W-catW()-4)); }
+function placeCat(){
+  const y=floorY-catH()+4;
+  catEl.style.left=cat.x+'px';
+  catEl.style.top=y+'px';
+  bubble.style.top='-30px';
+  bubble.style.right=(catFlip.classList.contains('face-left')?'auto':'4px');
+  bubble.style.left=(catFlip.classList.contains('face-left')?'4px':'auto');
+}
+function setCatState(s){
+  cat.state=s;
+  catEl.classList.toggle('walking',s==='walk'||s==='chase');
+  catEl.classList.toggle('sleeping',s==='sleep');
+}
+function updateCat(dt){
+  cat.timer-=dt;
+  if(cat.energy<8 && cat.state!=='sleep'){ setCatState('sleep'); say('خوابم میاد…'); }
+  if(cat.state==='sleep'){
+    cat.energy=Math.min(100,cat.energy+7*dt);
+    if(cat.energy>55){ setCatState('idle'); cat.timer=rand(1.5,3); }
+    placeCat(); return;
+  }
+  if(cat.state==='idle'&&cat.timer<=0){
+    const low=butterflies.filter(b=>b.y>floorY-catH()-230);
+    if(low.length&&Math.random()<.75&&cat.energy>25){
+      cat.target=pick(low); setCatState('chase');
+    } else if(Math.random()<.55){
+      cat.tx=clampCatX(cat.x+rand(-W*.3,W*.3)); setCatState('walk');
+    } else {
+      cat.timer=rand(2.5,5);
+      catEl.classList.remove('walking');
+    }
+  }
+  let tx=null;
+  if(cat.state==='chase'){
+    if(cat.target&&butterflies.includes(cat.target)) tx=cat.target.x-catW()/2;
+    else { setCatState('idle'); cat.timer=rand(1.5,3); }
+  } else if(cat.state==='walk') tx=cat.tx;
+  if(tx!=null){
+    tx=clampCatX(tx);
+    const dx=tx-cat.x, dist=Math.abs(dx);
+    if(dist<10){
+      if(cat.state==='chase'&&cat.target&&butterflies.includes(cat.target)){
+        const b=cat.target;
+        catEl.classList.add('pouncing');
+        setTimeout(()=>catEl.classList.remove('pouncing'),520);
+        const dir=(b.x>=cat.x+catW()/2)?1:-1;
+        b.flee=1; b.fx=dir*rand(.8,1.3); b.fy=-rand(.7,1.1);
+        b.vx=dir*rand(140,210); b.vy=-rand(110,170);
+        b.state='fly'; b.el.classList.remove('perched');
+        burst(b.x,b.y,7,['#ffd76e','#ff9ec4','#ffffff']);
+        say(pick(['میو! گرفتمش!','اوه! پرید!','میو میو!']));
+        cat.energy=Math.max(0,cat.energy-7);
+      }
+      setCatState('idle'); cat.timer=rand(2.5,5);
+    } else {
+      const speed=cat.state==='chase'?175*unit:78*unit;
+      catFlip.classList.toggle('face-left',dx<0);
+      cat.x+=Math.sign(dx)*Math.min(dist,speed*dt);
+      if(cat.state==='chase') cat.energy=Math.max(0,cat.energy-3.2*dt);
+    }
+  }
+  placeCat();
+  if(cat.state==='idle') bubble.style.top='-30px';
+}
+function petCat(){
+  catEl.classList.add('pet');
+  setTimeout(()=>catEl.classList.remove('pet'),620);
+  if(cat.state==='sleep'){ setCatState('idle'); cat.energy=Math.max(cat.energy,40); }
+  say();
+  cat.energy=Math.min(100,cat.energy+4);
+  const r=catEl.getBoundingClientRect();
+  burst(r.left+r.width*.62,r.top+6,10,['#ff7eb0','#ffd76e','#ff9ec4']);
+}
+
+/* ---------- population / collection ---------- */
+function targetPopulation(){
+  const n=allowed.length;
+  if(!n) return 4;
+  return clamp(Math.ceil(n/2)+2,4,12);
+}
+function syncPopulation(){
+  const target=targetPopulation();
+  while(butterflies.length<target) spawnButterfly();
+  while(butterflies.length>target+3) removeButterfly(butterflies[butterflies.length-1]);
+}
+function applyCollection(data){
+  hasCollection=!!(data&&Array.isArray(data.species)&&data.species.length);
+  const ids=hasCollection?data.species.filter(id=>byId[id]):[];
+  allowed=ids.map(id=>byId[id]);
+  if(data&&data.cat){
+    catName=data.cat.name||catName;
+    if(data.cat.colors) COAT=Object.assign({},DEFAULT_COAT,data.cat.colors);
+    catFlip.innerHTML=catSVG();
+  }
+  tag.style.display=hasCollection?'none':'block';
+  if(hasCollection) tag.style.display='none';
+  positionTag();
+  /* prune species no longer allowed, top up */
+  for(const b of butterflies.slice()){
+    if(hasCollection&&!allowed.includes(b.sp)) removeButterfly(b);
+  }
+  syncPopulation();
+}
+function positionTag(){
+  tag.style.left='50%';
+  tag.style.transform='translateX(-50%)';
+  tag.style.top=Math.round(H*.06)+'px';
+}
+
+/* ---------- interactivity (click-through with hover) ---------- */
+let interactive=false;
+function setInteractive(v){
+  if(interactive===v) return;
+  interactive=v;
+  document.body.style.cursor=v?'pointer':'default';
+  if(window.mateAPI&&window.mateAPI.setInteractive) window.mateAPI.setInteractive(v);
+}
+function hitTest(clientX,clientY){
+  const r=catEl.getBoundingClientRect();
+  if(clientX>=r.left&&clientX<=r.right&&clientY>=r.top&&clientY<=r.bottom) return {type:'cat'};
+  for(const b of butterflies){
+    const br=b.el.getBoundingClientRect();
+    if(clientX>=br.left&&clientX<=br.right&&clientY>=br.top&&clientY<=br.bottom) return {type:'bfly',b};
+  }
+  return null;
+}
+addEventListener('pointermove',e=>{
+  setInteractive(!!hitTest(e.clientX,e.clientY));
+});
+addEventListener('pointerdown',e=>{
+  const hit=hitTest(e.clientX,e.clientY);
+  if(!hit) return;
+  if(hit.type==='cat'){ petCat(); return; }
+  const b=hit.b;
+  const dir=(b.x>=e.clientX)?1:-1;
+  b.flee=1; b.fx=dir*rand(.7,1.2); b.fy=-rand(.8,1.2);
+  b.state='fly'; b.el.classList.remove('perched'); b.timer=rand(5,10);
+  burst(b.x,b.y,8,['#ffd76e','#ff9ec4','#ffffff']);
+  say('پرید!');
+});
+addEventListener('pointerleave',()=>setInteractive(false));
+
+/* ---------- layout / init ---------- */
+function applyBounds(payload){
+  const b=(payload&&payload.bounds)||{width:innerWidth,height:innerHeight,x:0,y:0};
+  const wa=(payload&&payload.workArea)||{x:b.x||0,y:b.y||0,width:b.width,height:b.height};
+  W=b.width; H=b.height;
+  floorY=(wa.y-(b.y||0))+wa.height;
+  floorY=clamp(floorY,80,H);
+  unit=clamp(W/1600,.8,1.7);
+  const cw=Math.round(clamp(W*.115,130,225));
+  catEl.style.width=cw+'px';
+  catEl.style.height=Math.round(cw*166/280)+'px';
+  cat.x=clampCatX(cat.x||W*.55);
+  placeCat(); positionTag();
+  for(const bf of butterflies){
+    bf.x=clamp(bf.x,30,W-30);
+    bf.y=clamp(bf.y,26,Math.max(80,floorY-54));
+  }
+}
+function initFromPayload(payload){
+  applyBounds(payload);
+  if(payload&&payload.collection) applyCollection(payload.collection);
+  else applyCollection(null);
+  if(!butterflies.length) syncPopulation();
+}
+
+catFlip.innerHTML=catSVG();
+applyBounds(null);
+applyCollection(null);
+syncPopulation();
+setTimeout(()=>say(hasCollection?'میو! خوش اومدی':'میو!'),900);
+setInterval(()=>{ if(!paused) syncPopulation(); },4000);
+
+if(window.mateAPI){
+  window.mateAPI.onInit(initFromPayload);
+  window.mateAPI.onCollection(data=>{ applyCollection(data); if(data) say('کالکشن تازه رسید!'); });
+  window.mateAPI.onCommand(cmd=>{
+    if(!cmd) return;
+    if(cmd.action==='pause') paused=!!cmd.value;
+    else if(cmd.action==='spawn'){ spawnButterfly(); burst(W/2,H*.3,12,['#ffd76e','#ff9ec4','#9b7ede']); }
+    else if(cmd.action==='pet') petCat();
+  });
+  window.mateAPI.ready();
+} else {
+  addEventListener('resize',()=>applyBounds(null));
+}
+
+/* ---------- main loop ---------- */
+let lastT=performance.now();
+function loop(t){
+  const dt=Math.min(.05,(t-lastT)/1000); lastT=t;
+  if(!paused){
+    updateButterflies(dt,t);
+    updateCat(dt);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

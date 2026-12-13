@@ -1,0 +1,31 @@
+name: Build Windows desktop mate
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop-mate/**'
+      - '.github/workflows/build-desktop-mate.yml'
+
+jobs:
+  build:
+    name: Build portable exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        working-directory: desktop-mate
+        run: npm install --no-audit --no-fund
+      - name: Build portable exe
+        working-directory: desktop-mate
+        run: npm run dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ButterflyGardenMate-windows
+          path: desktop-mate/dist/*.exe
+          if-no-files-found: error

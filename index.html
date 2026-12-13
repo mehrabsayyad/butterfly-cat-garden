@@ -463,6 +463,7 @@
       <button class="x-btn" data-close aria-label="بستن">✕</button>
     </div>
     <div style="margin-top:12px;text-align:center"><button class="btn gold" id="btnCall" type="button">صدا زدن پروانه — ۵۰ جرقه</button><div class="sheet-note" id="callHint" style="margin-top:8px"></div></div>
+    <div style="margin-top:10px;text-align:center"><button class="btn ghost" id="btnMate" type="button">دانلود کالکشن برای دسکتاپ‌میت ویندوز</button><div class="sheet-note" style="margin-top:6px">فایل کالکشن رو کنار برنامه‌ی دسکتاپ‌میت بذار تا پروانه‌های این باغ روی دسکتاپت پرواز کنن.</div></div>
     <div class="guide-grid" id="guideGrid"></div>
   </div>
 </div>
@@ -1209,6 +1210,23 @@ function callButterfly(){
   setTimeout(()=>{ if(butterflies.includes(b)) bumpBeacon(b); },900);
 }
 $('btnCall').addEventListener('click',callButterfly);
+$('btnMate').addEventListener('click',()=>{
+  const coat=COATS.find(c=>c.id===S.coat)||COATS[0];
+  const payload={
+    app:'butterfly-garden-desktop-mate', version:1,
+    exportedAt:new Date().toISOString(),
+    species:Object.keys(S.discovered||{}),
+    cat:{name:S.catName||'پنبه', coat:S.coat||'ginger', colors:{fur:coat.fur,fur2:coat.fur2,belly:coat.belly,stripe:coat.stripe}},
+    season:S.season||'spring'
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='garden-collection.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),8000);
+  toast('کالکشن دانلود شد — کنار دسکتاپ‌میت بذارش');
+});
 function celebrateComplete(){
   chime([659,784,988,1319,1568],.15);
   toast('همه‌ی '+toFa(SPECIES.length)+' گونه رو کشف کردی! باغ مال توئه');
