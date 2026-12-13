@@ -2134,6 +2134,340 @@ $('wpShare').addEventListener('click',async()=>{
   }catch(e){ /* user cancelled */ }
 });
 
+/* ============ wallpaper studio v2 — professional painted scenes ============ */
+WP_MODES.garden.label='طلوع در باغ';
+WP_MODES.garden.desc='نور صبح، مهِ دوردست و گربه‌ات روی چمنزار';
+WP_MODES.night.label='شب مهتابی';
+WP_MODES.night.desc='کهکشان، ماه و شاپرک ماه زیر نور سرد شب';
+WP_MODES.dusk.label='غروب فیروزه‌ای';
+WP_MODES.dusk.desc='خورشیدِ در حال غروب و پروانه‌ی فیروزه‌ای افسانه‌ای';
+WP_MODES.collection.label='قاب کالکشن';
+WP_MODES.collection.desc='تابلوی گیاه‌شناسیِ گونه‌هایی که کشف کردی';
+(function(){ const n=document.querySelector('#sheetArt .sheet-note');
+  if(n) n.textContent='والپیپرها حالا به‌صورت صحنه‌های نقاشی‌شده‌ی چندلایه ساخته می‌شن: نور، مه، بوکه و سایه‌ی طبیعی — با گربه و پروانه‌های واقعیِ باغت، در اندازه‌ی 4K.'; })();
+
+function wpRng(seed){ let s=seed>>>0; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+const wpBFlyCache={};
+function wpBFlyImg(sp){
+  if(!wpBFlyCache[sp.id]){
+    const svg=bflySVG(sp,640,490);
+    wpBFlyCache[sp.id]=loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+  }
+  return wpBFlyCache[sp.id];
+}
+function wpCatSVGString(){
+  const coat=COATS.find(c=>c.id===S.coat)||COATS[0];
+  let s=catSVG();
+  s=s.replace(/<g class="cat-rest">[\s\S]*?<\/g>/,'');
+  s=s.replace(/<g class="cat-lids">[\s\S]*?<\/g>/,'');
+  s=s.split('var(--fur2)').join(coat.fur2).split('var(--fur)').join(coat.fur)
+   .split('var(--belly)').join(coat.belly).split('var(--stripe)').join(coat.stripe);
+  s=s.replace('width="100%" height="100%"','width="1120" height="664"');
+  return s;
+}
+let wpCatImgP=null;
+function wpCatImg(){ if(!wpCatImgP) wpCatImgP=loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wpCatSVGString())); return wpCatImgP; }
+async function wpCatSilhouette(){
+  const img=await wpCatImg();
+  const c=document.createElement('canvas'); c.width=img.naturalWidth||1120; c.height=img.naturalHeight||664;
+  const x=c.getContext('2d'); x.drawImage(img,0,0,c.width,c.height);
+  x.globalCompositeOperation='source-in'; x.fillStyle='rgba(26,17,38,.94)'; x.fillRect(0,0,c.width,c.height);
+  return c;
+}
+function wpFlower(x,y,s,color,lean,stub){
+  let petals='';
+  for(let i=0;i<6;i++){
+    petals+=`<ellipse cx="0" cy="-96" rx="14" ry="21" fill="${color}" transform="rotate(${i*60} 0 -88)"/>`+
+            `<ellipse cx="-3" cy="-102" rx="6" ry="12" fill="#ffffff" opacity=".22" transform="rotate(${i*60} 0 -88)"/>`;
+  }
+  return `<g transform="translate(${x} ${y}) rotate(${lean}) scale(${s})">
+    <path d="M0 0 C -4 -32 4 -58 0 -86" stroke="${stub}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M-1 -34 Q -22 -40 -27 -58 Q -9 -54 -1 -40 Z" fill="${stub}"/>
+    <path d="M1 -48 Q 20 -54 25 -70 Q 8 -66 1 -52 Z" fill="${stub}" opacity=".85"/>
+    ${petals}
+    <circle cx="0" cy="-88" r="11" fill="#f6c453"/>
+    <circle cx="-3" cy="-91" r="3.4" fill="#ffe9a8"/>
+    <circle cx="3.5" cy="-85" r="2.2" fill="#d18a36"/><circle cx="-1" cy="-83" r="1.8" fill="#d18a36"/>
+  </g>`;
+}
+function wpTree(x,y,s,dark,light,rnd){
+  let can='',canL='';
+  const blobs=[[0,-78,46],[-38,-62,34],[38,-64,36],[-20,-96,32],[22,-94,30],[0,-108,34]];
+  blobs.forEach(([bx,by,br])=>{
+    const jx=(rnd()-.5)*10, jy=(rnd()-.5)*8;
+    can+=`<circle cx="${bx+jx}" cy="${by+jy}" r="${br}" fill="${dark}"/>`;
+    canL+=`<circle cx="${bx+jx-br*.28}" cy="${by+jy-br*.3}" r="${br*.55}" fill="${light}"/>`;
+  });
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-6 0 C -3 -30 2 -52 0 -74 C 8 -58 6 -30 8 0 Z" fill="${dark}"/>
+    <path d="M0 -52 Q -24 -66 -34 -82 M1 -58 Q 22 -72 32 -86" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${can}${canL}</g>`;
+}
+function wpCloud(x,y,s,fill,shade,op,soft){
+  return `<g transform="translate(${x} ${y}) scale(${s})" opacity="${op}" filter="url(#${soft})">
+    <ellipse cx="0" cy="10" rx="120" ry="26" fill="${shade}"/>
+    <ellipse cx="-52" cy="0" rx="62" ry="30" fill="${fill}"/>
+    <ellipse cx="8" cy="-16" rx="76" ry="38" fill="${fill}"/>
+    <ellipse cx="62" cy="2" rx="54" ry="26" fill="${fill}"/></g>`;
+}
+function wpBgSVG(W,H,theme){
+  const portrait=H>W, u=W/1000;
+  const rnd=wpRng(theme==='night'?4242:theme==='dusk'?777:991);
+  const sea=S.season;
+  const P = theme==='night'
+    ? {sky:['#060b24','#12204a','#2a3a66'],far:'#26355c',mid:'#1a2745',near:'#101a30',ground:'#0c1424',treeD:'#0a1122',treeL:'#16233f',stem:'#1d2c46',cloud:'#aebadd',cloudSh:'#5a6d9e'}
+    : theme==='dusk'
+    ? {sky:['#2c2758','#7c4468','#e07a5f','#ffd9a0'],far:'#6b4a63',mid:'#4e3650',near:'#38273d',ground:'#2a1c31',treeD:'#241631',treeL:'#3c2545',stem:'#2c2033',cloud:'#f7c8c8',cloudSh:'#b06a7d'}
+    : sea==='autumn'
+    ? {sky:['#8ba8b8','#dcc7a8','#f2e2c2'],far:'#bfa87e',mid:'#a0865a',near:'#7d6238',ground:'#6d552f',treeD:'#5e4a2c',treeL:'#97794a',stem:'#5a6b3a',cloud:'#ffffff',cloudSh:'#d8e2da'}
+    : sea==='winter'
+    ? {sky:['#93b4c9','#dfe9ec','#f6f8f5'],far:'#c3d4d8',mid:'#a4bcbe',near:'#87a3a6',ground:'#7c9a9e',treeD:'#5d7472',treeL:'#8aa5a2',stem:'#6b7f74',cloud:'#ffffff',cloudSh:'#d5e2e4'}
+    : sea==='summer'
+    ? {sky:['#74b6dd','#c3e6f2','#f2ecd2'],far:'#a3b87e',mid:'#7fa05c',near:'#5d7f42',ground:'#517239',treeD:'#48682f',treeL:'#74955a',stem:'#4c7a3c',cloud:'#ffffff',cloudSh:'#dceef2'}
+    : {sky:['#8cc4e2','#d0ecf0','#f0eac6'],far:'#9db98a',mid:'#7ba05f',near:'#5c7f45',ground:'#4e7038',treeD:'#42632c',treeL:'#6e9252',stem:'#47703a',cloud:'#ffffff',cloudSh:'#e2f0f2'};
+  let d=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  d+=`<defs>
+    <linearGradient id="wpSky" x1="0" y1="0" x2="0" y2="1">${P.sky.map((c,i)=>`<stop offset="${(i/(P.sky.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('')}</linearGradient>
+    <radialGradient id="wpGlow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffdf9e" stop-opacity=".45"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="wpMoonGlow"><stop offset="0" stop-color="#e8ecff" stop-opacity=".8"/><stop offset=".4" stop-color="#b9c4f2" stop-opacity=".3"/><stop offset="1" stop-color="#b9c4f2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wpHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".28"/></linearGradient>
+    <filter id="wpSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${Math.max(6,u*7)}"/></filter>
+    <filter id="wpSoft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${Math.max(14,u*16)}"/></filter>
+    <clipPath id="wpMoonClip"><circle cx="${W*.8}" cy="${H*.17}" r="${W*.048}"/></clipPath>
+  </defs>`;
+  d+=`<rect width="${W}" height="${H}" fill="url(#wpSky)"/>`;
+
+  if(theme==='night'){
+    let stars='';
+    for(let i=0;i<420;i++){
+      const x=rnd()*W, y=rnd()*H*.55, r=(0.8+rnd()*2.2)*(W/3840+0.4);
+      stars+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#ffffff" opacity="${(0.35+rnd()*0.6).toFixed(2)}"/>`;
+      if(rnd()<0.05){ const L=r*5;
+        stars+=`<path d="M${x-L} ${y}H${x+L}M${x} ${y-L}V${y+L}" stroke="#fff" stroke-width="${r*.5}" opacity=".5"/>`; }
+    }
+    d+=`<g transform="rotate(-22 ${W/2} ${H*.2})"><ellipse cx="${W/2}" cy="${H*.2}" rx="${W*.72}" ry="${H*.055}" fill="#cdd8ff" opacity=".13" filter="url(#wpSoft2)"/></g>`+stars;
+    d+=`<circle cx="${W*.8}" cy="${H*.17}" r="${W*.15}" fill="url(#wpMoonGlow)"/>`;
+    d+=`<g clip-path="url(#wpMoonClip)"><circle cx="${W*.8}" cy="${H*.17}" r="${W*.048}" fill="#f4f1ff"/>
+      <circle cx="${W*.785}" cy="${H*.155}" r="${W*.011}" fill="#cfc8e8" opacity=".7"/>
+      <circle cx="${W*.81}" cy="${H*.185}" r="${W*.008}" fill="#cfc8e8" opacity=".6"/>
+      <circle cx="${W*.797}" cy="${H*.178}" r="${W*.0055}" fill="#bfb8dd" opacity=".7"/></g>`;
+  } else if(theme==='dusk'){
+    d+=`<circle cx="${W*.5}" cy="${H*.6}" r="${W*.22}" fill="url(#wpGlow)"/>`;
+    d+=`<circle cx="${W*.5}" cy="${H*.6}" r="${W*.062}" fill="#ffd9a0"/>`;
+    d+=`<circle cx="${W*.5}" cy="${H*.585}" r="${W*.052}" fill="#ffe9bd"/>`;
+    for(let i=0;i<70;i++){ const x=rnd()*W,y=rnd()*H*.3,r=(0.8+rnd()*1.6)*(W/3840+0.4);
+      d+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(0.25+rnd()*0.5).toFixed(2)}"/>`; }
+  } else {
+    d+=`<circle cx="${W*.79}" cy="${H*.15}" r="${W*.2}" fill="url(#wpGlow)"/>`;
+    d+=`<circle cx="${W*.79}" cy="${H*.15}" r="${W*.04}" fill="#fff3c4"/>`;
+    d+=`<circle cx="${W*.79}" cy="${H*.15}" r="${W*.028}" fill="#fffbe8"/>`;
+  }
+
+  /* clouds */
+  const cloudOp = theme==='night' ? .35 : theme==='dusk' ? .8 : .92;
+  const cloudPos = portrait
+    ? [[.3,.1,1.5],[.75,.2,1.1],[.45,.3,.9],[.85,.36,.8]]
+    : [[.18,.12,1.6],[.55,.08,1.2],[.85,.22,1.4],[.38,.26,.9],[.08,.3,1]];
+  cloudPos.forEach(([fx,fy,s])=>{ d+=wpCloud(W*fx,H*fy,u*s,P.cloud,P.cloudSh,cloudOp,'wpSoft'); });
+
+  /* distant ridge + haze */
+  const ridge=(base,amp,fill)=>{
+    let p=`M0 ${H*base}`; const steps=6;
+    for(let i=1;i<=steps;i++){ const x=W*i/steps, y=H*(base+(rnd()-.5)*amp);
+      p+=` Q ${x-W/steps/2} ${H*(base-amp)} ${x} ${y.toFixed(0)}`; }
+    return `<path d="${p} L${W} ${H} L0 ${H} Z" fill="${fill}"/>`;
+  };
+  if(theme!=='dusk') d+=ridge(.66,.05,P.far);
+  d+=ridge(.74,.045,P.far);
+  d+=`<rect x="0" y="${H*.6}" width="${W}" height="${H*.16}" fill="url(#wpHaze)" opacity="${theme==='night'?.18:.6}"/>`;
+
+  /* tree lines on the mid ground */
+  const treeSpots = portrait ? [.06,.16,.9] : [.04,.11,.15,.88,.95];
+  treeSpots.forEach(fx=>{ const s=u*(theme==='night'?2.4:2.9)*(0.85+rnd()*0.35);
+    d+=wpTree(W*fx,H*.775,s,P.treeD,P.treeL,rnd); });
+
+  /* mid + near meadow */
+  d+=ridge(.8,.035,P.mid);
+  if(theme==='garden'){
+    d+=`<path d="M${W*.44} ${H} C ${W*.47} ${H*.9}, ${W*.5} ${H*.84}, ${W*.52} ${H*.8} C ${W*.54} ${H*.84}, ${W*.55} ${H*.92}, ${W*.6} ${H} Z" fill="#d9c49a" opacity=".8"/>`;
+  }
+  d+=ridge(.9,.03,P.near);
+  d+=`<rect x="0" y="${H*.93}" width="${W}" height="${H*.07}" fill="${P.ground}" opacity=".65"/>`;
+
+  /* flowers */
+  const fPal = theme==='night' ? ['#b8c8e8','#8fa8d8','#d8e2f4','#a8b8e0']
+    : theme==='dusk' ? ['#7a3a5e','#96406a','#b8547d','#5e2f55']
+    : sea==='winter' ? ['#e8eef2','#d4e2e8','#f2e8ee']
+    : (SEASONS[sea] && SEASONS[sea].flowers ? SEASONS[sea].flowers.map(f=>f[0]) : ['#ff7eb0','#f6c453']);
+  const nF = portrait?16:26;
+  for(let i=0;i<nF;i++){
+    const fx=rnd(), fy=.875+rnd()*.115;
+    const s=u*(0.75+fy*0.85)*(theme==='night'?0.9:1);
+    d+=wpFlower(W*fx,H*fy,s,fPal[Math.floor(rnd()*fPal.length)],(rnd()-.5)*10,P.stem);
+  }
+  if(theme==='garden'&&sea==='winter'){
+    for(let i=0;i<90;i++){ d+=`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(H*(.88+rnd()*.12)).toFixed(0)}" r="${(1+rnd()*3*u*.4).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.5).toFixed(2)}"/>`; }
+  }
+
+  /* grass blades */
+  let grass='';
+  const nG=portrait?110:170;
+  for(let i=0;i<nG;i++){
+    const x=rnd()*W, y=H*(.9+rnd()*.1), h=u*(26+rnd()*46)*(portrait?1.4:1), bend=(rnd()-.5)*22, wdt=Math.max(2,u*2.6);
+    grass+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} Q ${(x+bend*.4).toFixed(0)} ${(y-h*.6).toFixed(0)} ${(x+bend).toFixed(0)} ${(y-h).toFixed(0)}" stroke="${P.stem}" stroke-width="${wdt.toFixed(1)}" fill="none" stroke-linecap="round" opacity="${(.55+rnd()*.45).toFixed(2)}"/>`;
+  }
+  d+='<g>'+grass+'</g>';
+
+  /* bokeh / drifting seeds */
+  const bokCols = theme==='night'?['#ffe9a8','#cdd8ff'] : theme==='dusk'?['#ffd9a0','#ff9ec4'] : ['#ffffff','#ffd9ec','#ffe9a8'];
+  for(let i=0;i<(portrait?14:20);i++){
+    const r=u*(7+rnd()*22);
+    d+=`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(H*(.25+rnd()*.6)).toFixed(0)}" r="${r.toFixed(0)}" fill="${bokCols[Math.floor(rnd()*bokCols.length)]}" opacity="${(.05+rnd()*.09).toFixed(2)}" filter="url(#wpSoft)"/>`;
+  }
+  /* fireflies at night */
+  if(theme==='night'){
+    for(let i=0;i<26;i++){ const x=rnd()*W,y=H*(.55+rnd()*.4);
+      d+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(u*2.2).toFixed(1)}" fill="#d8ffa8" opacity="${(.5+rnd()*.5).toFixed(2)}"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(u*6).toFixed(0)}" fill="#d8ffa8" opacity=".14" filter="url(#wpSoft)"/>`; }
+  }
+  d+='</svg>';
+  return d;
+}
+function wpPaperSVG(W,H){
+  const u=W/1000, rnd=wpRng(5150);
+  let sprigs='';
+  [[W*.045,H*.06,1],[W*.955,H*.06,-1],[W*.045,H*.93,1],[W*.955,H*.93,-1]].forEach(([x,y,dir])=>{
+    let leaves='';
+    for(let i=0;i<7;i++){ const ly=-i*u*44, lx=dir*i*u*9;
+      leaves+=`<path d="M${x+lx} ${y+ly} q ${dir*u*26} ${-u*8} ${dir*u*30} ${-u*26} q ${-u*20} ${u*6} ${-dir*u*30} ${u*26} Z" fill="#7d9b6e" opacity=".75"/>`; }
+    sprigs+=`<g>${leaves}<path d="M${x} ${y} q ${dir*u*40} ${-u*180} ${dir*u*52} ${-u*270}" stroke="#5d7d4f" stroke-width="${Math.max(2,u*3)}" fill="none"/></g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <defs><linearGradient id="wpPaper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf9ee"/><stop offset=".55" stop-color="#f6f1e0"/><stop offset="1" stop-color="#eef0dd"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#wpPaper)"/>
+    <circle cx="${W*.85}" cy="${H*.12}" r="${W*.3}" fill="#f2e8c8" opacity=".5"/>
+    <circle cx="${W*.1}" cy="${H*.9}" r="${W*.26}" fill="#dfe8cc" opacity=".55"/>
+    ${sprigs}</svg>`;
+}
+async function wpDrawButterfly(ctx,sp,cx,cy,size,angle,glowCol){
+  const img=await wpBFlyImg(sp);
+  const w=size, h=size*(img.naturalHeight||490)/(img.naturalWidth||640);
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(angle||0);
+  if(glowCol){
+    const g=ctx.createRadialGradient(0,0,0,0,0,w*.75);
+    g.addColorStop(0,glowCol); g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalCompositeOperation='screen'; ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(0,0,w*.75,0,Math.PI*2); ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+  }
+  ctx.shadowColor='rgba(38,26,58,.38)'; ctx.shadowBlur=w*.07; ctx.shadowOffsetY=w*.045;
+  ctx.drawImage(img,-w/2,-h/2,w,h);
+  ctx.restore();
+}
+function wpFinish(ctx,W,H,theme,signature){
+  /* soft vignette */
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.38,W/2,H/2,Math.max(W,H)*.72);
+  vg.addColorStop(0,'rgba(12,8,24,0)'); vg.addColorStop(1, theme==='collection'?'rgba(90,70,40,.16)':'rgba(12,8,24,.3)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  /* film grain */
+  const area=(W*H)/(3840*2160), n=Math.round(6500*Math.min(1,Math.max(.15,area)));
+  const rnd=wpRng(2024);
+  for(let i=0;i<n;i++){
+    ctx.globalAlpha=rnd()*.06;
+    ctx.fillStyle=rnd()<.5?'#ffffff':'#000000';
+    const s=1+rnd()*1.6;
+    ctx.fillRect(rnd()*W,rnd()*H,s,s);
+  }
+  ctx.globalAlpha=1;
+  /* signature */
+  if(signature){
+    ctx.save();
+    ctx.font=`600 ${Math.round(W*(theme==='collection'?.02:.017))}px Vazirmatn, Tahoma, sans-serif`;
+    ctx.textAlign='center'; ctx.direction='rtl';
+    ctx.shadowColor='rgba(20,14,36,.45)'; ctx.shadowBlur=W*.006; ctx.shadowOffsetY=2;
+    ctx.fillStyle=theme==='collection'?'rgba(96,80,52,.85)':(theme==='garden'?'rgba(255,255,255,.92)':'rgba(255,244,230,.9)');
+    ctx.fillText(signature,W/2,H*(theme==='collection'?.962:.945));
+    ctx.restore();
+  }
+  /* fine inner frame */
+  ctx.save();
+  ctx.strokeStyle=theme==='collection'?'rgba(122,106,79,.8)':'rgba(255,255,255,.42)';
+  ctx.lineWidth=Math.max(2,W*.0016);
+  const inset=W*.02;
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(inset,inset,W-inset*2,H-inset*2,W*.012); ctx.stroke(); }
+  else ctx.strokeRect(inset,inset,W-inset*2,H-inset*2);
+  ctx.restore();
+}
+async function renderWallpaper(W,H,theme,forPreview){
+  const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const portrait=H>W;
+  if(theme==='collection'){
+    const bg=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wpPaperSVG(W,H)));
+    ctx.drawImage(bg,0,0,W,H);
+    const known=SPECIES.filter(sp=>S.discovered[sp.id]);
+    const list=(known.length>=6?known:SPECIES).slice();
+    const cols=portrait?4:(list.length>12?5:4), rows=Math.ceil(list.length/cols);
+    const top=H*.155, bottom=H*.915, cellW=W/cols, cellH=(bottom-top)/rows;
+    ctx.save(); ctx.textAlign='center'; ctx.direction='rtl';
+    ctx.fillStyle='#5d4f38';
+    ctx.font=`800 ${Math.round(W*.032)}px Vazirmatn, Tahoma, sans-serif`;
+    ctx.fillText('قاب کالکشن پروانه‌ها',W/2,H*.075);
+    ctx.font=`400 ${Math.round(W*.014)}px Vazirmatn, Tahoma, sans-serif`;
+    ctx.fillStyle='rgba(96,80,52,.75)';
+    ctx.fillText(toFa(list.length)+' گونه از باغِ '+S.catName+' — پناهگاه پروانه‌ها و گربه',W/2,H*.108);
+    ctx.strokeStyle='rgba(122,106,79,.55)'; ctx.lineWidth=Math.max(2,W*.0012);
+    ctx.beginPath(); ctx.moveTo(W*.3,H*.128); ctx.lineTo(W*.7,H*.128); ctx.stroke();
+    ctx.restore();
+    for(let i=0;i<list.length;i++){
+      const sp=list[i], col=i%cols, row=Math.floor(i/cols);
+      const cx=(col+.5)*cellW, cy=top+(row+.5)*cellH-cellH*.06;
+      await wpDrawButterfly(ctx,sp,cx,cy,Math.min(cellW,cellH)*.62,(i%2?-.1:.1),null);
+      ctx.save(); ctx.textAlign='center';
+      ctx.font=`italic 600 ${Math.round(cellW*.052)}px Georgia, 'Times New Roman', serif`;
+      ctx.fillStyle='rgba(90,70,44,.85)';
+      ctx.fillText(sp.latin,cx,cy+cellH*.3);
+      ctx.direction='rtl';
+      ctx.font=`700 ${Math.round(cellW*.05)}px Vazirmatn, Tahoma, sans-serif`;
+      ctx.fillStyle='rgba(70,56,38,.9)';
+      ctx.fillText(sp.name,cx,cy+cellH*.3+cellW*.062);
+      ctx.restore();
+    }
+    wpFinish(ctx,W,H,theme,null);
+  } else {
+    const effMode=theme;
+    const bg=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wpBgSVG(W,H,effMode)));
+    ctx.drawImage(bg,0,0,W,H);
+    const byId=id=>SPECIES.find(s=>s.id===id);
+    if(effMode==='garden'){
+      await wpDrawButterfly(ctx,byId('common-blue'),W*.27,H*.5,W*.052,.15,null);
+      await wpDrawButterfly(ctx,byId('monarch'),W*.7,H*.23,W*.075,-.2,null);
+      await wpDrawButterfly(ctx,byId('peacock'),W*.45,H*.34,W*.125,-.08,'rgba(255,214,130,.5)');
+      await wpDrawButterfly(ctx,byId('sulphur'),W*.18,H*.3,W*.055,.25,null);
+      const cat=await wpCatImg(), cw=W*(portrait?.58:.27), ch=cw*(cat.naturalHeight||664)/(cat.naturalWidth||1120);
+      ctx.save(); ctx.shadowColor='rgba(30,44,26,.45)'; ctx.shadowBlur=W*.012; ctx.shadowOffsetY=H*.012;
+      ctx.drawImage(cat,W*(portrait?.21:.6),H*.985-ch,cw,ch); ctx.restore();
+    } else if(effMode==='night'){
+      await wpDrawButterfly(ctx,byId('winter-moth'),W*.18,H*.3,W*.07,.2,'rgba(210,225,255,.35)');
+      await wpDrawButterfly(ctx,byId('moth-moon'),W*.52,H*.37,W*.155,-.06,'rgba(190,255,205,.55)');
+      await wpDrawButterfly(ctx,byId('sable'),W*.8,H*.46,W*.06,.3,'rgba(210,225,255,.25)');
+      const sil=await wpCatSilhouette(), cw=W*(portrait?.55:.26), ch=cw*sil.height/sil.width;
+      ctx.save(); ctx.shadowColor='rgba(0,0,10,.6)'; ctx.shadowBlur=W*.01; ctx.shadowOffsetY=H*.01;
+      ctx.drawImage(sil,W*.07,H*.99-ch,cw,ch); ctx.restore();
+    } else { /* dusk */
+      await wpDrawButterfly(ctx,byId('monarch'),W*.16,H*.26,W*.065,-.25,'rgba(255,180,120,.4)');
+      await wpDrawButterfly(ctx,byId('hummingbird-moth'),W*.68,H*.3,W*.075,.15,'rgba(255,200,140,.4)');
+      await wpDrawButterfly(ctx,byId('turquoise'),W*.38,H*.4,W*.15,-.05,'rgba(110,230,215,.6)');
+      const sil=await wpCatSilhouette(), cw=W*(portrait?.58:.28), ch=cw*sil.height/sil.width;
+      ctx.save(); ctx.shadowColor='rgba(20,8,24,.65)'; ctx.shadowBlur=W*.01; ctx.shadowOffsetY=H*.01;
+      ctx.drawImage(sil,W*(portrait?.22:.66),H*.985-ch,cw,ch); ctx.restore();
+    }
+    wpFinish(ctx,W,H,theme,S.catName+'، کنار باغ پروانه‌ها');
+  }
+  if(forPreview) return canvas.toDataURL('image/jpeg',.82);
+  return new Promise(res=>canvas.toBlob(res,'image/png'));
+}
+
 /* ============ toast ============ */
 const toastEl=$('toast'); let toastTimer=null;
 function toast(msg){
