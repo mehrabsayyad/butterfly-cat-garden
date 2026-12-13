@@ -6,12 +6,12 @@
 <title>پناهگاه پروانه‌ها و گربه — باغی برای قدم‌زدن و کشف</title>
 <meta name="description" content="باغی آرام و زنده برای دوستداران گربه و پروانه: گل بکار، از گربه‌ات مراقبت کن و گونه‌های پروانه را کشف کن.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
     --ink:#3d2c53; --ink-soft:#6b5b84;
-    --pink:#ff7eb0; --pink-deep:#e7548c; --gold:#f6c453; --violet:#9b7ede;
+    --pink:#ff7eb0; --pink-deep:#c2185b; --gold:#f6c453; --violet:#9b7ede;
     --glass:rgba(255,255,255,.66); --glass-line:rgba(255,255,255,.85);
     --card-shadow:0 24px 60px rgba(90,50,140,.28);
     --hf1:#a8ddb5; --hf2:#7cc98f; --hm1:#8fd69e; --hm2:#5cb877; --hn1:#67c682; --hn2:#3da35e;
@@ -23,25 +23,10 @@
     background:linear-gradient(180deg,#bfe6ff 0%,#d9efff 34%,#ffe3ee 62%,#ffd9e4 100%);
     transition:background 1.2s ease;
   }
-  /* seasons (day) */
-  body[data-season="summer"]{background:linear-gradient(180deg,#8fd8ff 0%,#c4efff 35%,#ffe9c4 68%,#ffd9a8 100%);
-    --hf1:#9ed67f;--hf2:#6dbf57;--hm1:#7ecb63;--hm2:#4cab45;--hn1:#57b84f;--hn2:#2f8a3e}
-  body[data-season="autumn"]{background:linear-gradient(180deg,#ffd9a8 0%,#ffcf9e 30%,#ffb3a0 62%,#ff9e9e 100%);
-    --hf1:#f0b26b;--hf2:#dd9250;--hm1:#e59a54;--hm2:#c97b3d;--hn1:#d98a48;--hn2:#a8642e}
-  body[data-season="winter"]{background:linear-gradient(180deg,#cfe4f7 0%,#e6f0fa 38%,#f2f6fb 68%,#ffffff 100%);
-    --hf1:#eef4fa;--hf2:#dde9f4;--hm1:#f4f9fd;--hm2:#e4eef8;--hn1:#ffffff;--hn2:#eaf2fa;--ink-soft:#5f7086}
-  /* dusk */
-  body[data-mode="dusk"]{background:linear-gradient(180deg,#5a4a8a 0%,#b45a7d 42%,#ff9e7a 72%,#ffc65c 100%);
-    --ink:#fff4e8;--ink-soft:#f3cdb8;--glass:rgba(70,40,90,.5);--glass-line:rgba(255,180,150,.4);--card-shadow:0 24px 60px rgba(40,10,40,.5)}
-  /* night */
-  body[data-mode="night"]{
-    background:linear-gradient(180deg,#1a1035 0%,#32205e 38%,#5a3a75 68%,#8a4a72 100%);
-    --ink:#f3ecff; --ink-soft:#cbbde8; --hf1:#3d2b63;--hf2:#2c1f4d;--hm1:#2e2150;--hm2:#20163c;--hn1:#241a44;--hn2:#171232;
-    --glass:rgba(38,24,70,.58); --glass-line:rgba(180,150,255,.35); --card-shadow:0 24px 60px rgba(0,0,0,.5);
-  }
+  /* season/mode palettes live in one unified block further down (search data-mode="day") */
   #scene{position:fixed;inset:0;overflow:hidden;cursor:pointer}
-  body.zen header,body.zen #bottomNav,body.zen #careRail,body.zen #hint,body.zen #statChips{opacity:0;pointer-events:none;transform:translateY(10px)}
-  header,#bottomNav,#careRail,#hint,#statChips{transition:opacity .6s ease,transform .6s ease}
+  body.zen header,body.zen #bottomNav,body.zen #careRail,body.zen #hint,body.zen #statChips,body.zen #modePop{opacity:0;pointer-events:none;transform:translateY(10px)}
+  header,#bottomNav,#careRail,#hint,#statChips,#modePop{transition:opacity .6s ease,transform .6s ease}
 
   /* sky */
   .sun,.moon{position:absolute;top:8%;left:8%;width:92px;height:92px;border-radius:50%;z-index:1;transition:all 1.2s ease}
@@ -88,6 +73,11 @@
   @keyframes butterflyArrive{from{opacity:0}to{opacity:1}}
   @keyframes butterflyLeave{from{opacity:1}to{opacity:0}}
   .butterfly:focus-visible{outline:2px solid #fff9df;outline-offset:3px;border-radius:50%}
+  #catWrap:focus-visible{outline:2px solid #fff9df;outline-offset:4px;border-radius:24px}
+  .sparkle-pick:focus-visible{outline:2px solid #fff9df;outline-offset:3px;border-radius:50%}
+  .species-card:focus-visible{outline:2px solid #fff9df;outline-offset:2px}
+  .bed-key{position:absolute;z-index:4;background:none;border:0;padding:0;cursor:pointer;pointer-events:none}
+  .bed-key:focus-visible{outline:2px dashed #fff9df;outline-offset:-3px;border-radius:14px}
   .butterfly-art{display:block;max-width:100%;margin-inline:auto}
   .butterfly .butterfly-art{filter:drop-shadow(0 2px 2px #22251b40);pointer-events:none}
   .butterfly-art.in-flight .bf-wing{transform-box:view-box;transform-origin:60px 49px;animation:wingbeat var(--wingbeat,.19s) var(--wingdelay,0ms) ease-in-out infinite}
@@ -97,7 +87,7 @@
   @keyframes wingbeatRight{0%,100%{transform:scaleX(.94)}39%{transform:scaleX(.28) skewY(-7deg)}65%{transform:scaleX(.43)}}
 
   /* cat */
-  #catWrap{position:absolute;bottom:calc(var(--walk-bottom) - var(--cat-width) * .025);width:var(--cat-width);aspect-ratio:280 / 166;z-index:9;cursor:pointer;will-change:left}
+  #catWrap{position:absolute;bottom:calc(var(--walk-bottom) - var(--cat-width) * .025);width:var(--cat-width);aspect-ratio:280 / 166;z-index:9;cursor:pointer;will-change:left;border:0;background:none;padding:0;font:inherit;color:inherit}
   #catWrap::before{content:"";position:absolute;left:27%;width:58%;height:13%;bottom:0;background:radial-gradient(ellipse,#26302569,transparent 73%);pointer-events:none}
   #catFlip{position:relative;width:100%;height:100%;transition:transform .16s ease}
   #catFlip.face-left{transform:scaleX(-1)}
@@ -135,7 +125,7 @@
   #fishDish{position:absolute;bottom:6vh;width:74px;height:44px;z-index:7;display:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 
   /* golden sparkle pickup */
-  .sparkle-pick{position:absolute;z-index:12;width:44px;height:44px;cursor:pointer;animation:sparkFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,200,80,.95))}
+  .sparkle-pick{position:absolute;z-index:12;width:44px;height:44px;cursor:pointer;border:0;background:none;padding:0;animation:sparkFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,200,80,.95))}
   @keyframes sparkFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(18deg)}}
 
   /* header */
@@ -161,28 +151,38 @@
   #careRail{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px}
   .care-btn{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;box-shadow:0 10px 24px rgba(90,50,140,.2);
-    color:var(--ink);font-family:inherit;font-size:9.5px;font-weight:800;transition:transform .2s}
+    color:var(--ink);font-family:inherit;font-size:11px;font-weight:800;transition:transform .2s}
   .care-btn svg{width:22px;height:22px}
   .care-btn:active{transform:scale(.88)}
-  .care-btn.active{background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff;border-color:#ffb3cd}
+  .care-btn.active{background:linear-gradient(135deg,#d6336c,#b5175b);color:#fff;border-color:#ffb3cd}
   .care-btn:disabled{opacity:.45}
+  .rail-bar{width:26px;height:4px;border-radius:99px;background:rgba(120,90,140,.28);overflow:hidden;flex:none}
+  .rail-bar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s ease}
+  #railSat{background:#f2993f} #railHap{background:#e7548c} #railEne{background:#5c8ae7}
+  .care-btn.warn{border-color:#f2b33d!important;box-shadow:0 0 0 3px rgba(242,179,61,.5),0 10px 24px rgba(90,50,140,.2)}
 
   /* bottom nav */
   #bottomNav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;
     display:flex;gap:4px;background:var(--glass);backdrop-filter:blur(16px);border:1.5px solid var(--glass-line);border-radius:999px;
     padding:6px;box-shadow:0 16px 36px rgba(90,50,140,.25)}
   .nav-btn{display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:transparent;cursor:pointer;font-family:inherit;
-    color:var(--ink);font-size:10.5px;font-weight:800;padding:7px 16px;border-radius:999px;transition:all .25s}
+    color:var(--ink);font-size:11px;font-weight:800;padding:7px 16px;border-radius:999px;transition:all .25s}
   .nav-btn svg{width:21px;height:21px}
-  .nav-btn.active{background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff;box-shadow:0 8px 20px rgba(231,84,140,.35)}
+  .nav-btn.active{background:linear-gradient(135deg,#d6336c,#b5175b);color:#fff;box-shadow:0 8px 20px rgba(231,84,140,.35)}
   #hint{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;pointer-events:none;
     background:var(--glass);backdrop-filter:blur(14px);border:1.5px solid var(--glass-line);border-radius:999px;
     padding:8px 18px;font-size:12.5px;font-weight:600;color:var(--ink);box-shadow:0 10px 26px rgba(90,50,140,.18);
     white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   #toast{position:fixed;top:calc(112px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-16px);z-index:60;
-    background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff;font-weight:800;font-size:14px;padding:11px 24px;border-radius:999px;
+    background:linear-gradient(135deg,#d6336c,#b5175b);color:#fff;font-weight:800;font-size:14px;padding:11px 24px;border-radius:999px;
     box-shadow:0 16px 36px rgba(231,84,140,.45);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.34,1.5,.5,1);max-width:92vw;text-align:center}
   #toast.show{opacity:1;transform:translate(-50%,0)}
+  /* direct season/mode picker popover */
+  #modePop{position:fixed;top:calc(58px + env(safe-area-inset-top));left:12px;z-index:45;display:none;gap:6px;flex-wrap:wrap;background:var(--glass);backdrop-filter:blur(16px);border:1.5px solid var(--glass-line);border-radius:18px;padding:8px;box-shadow:0 16px 36px rgba(90,50,140,.25);max-width:calc(100vw - 24px)}
+  #modePop.show{display:flex}
+  .pop-btn{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink);background:transparent;border:1.5px solid var(--glass-line);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .pop-btn.sel{background:linear-gradient(135deg,#d6336c,#b5175b);color:#fff;border-color:#ffb3cd}
+  .pop-btn:focus-visible{outline:2px solid #fff9df;outline-offset:2px}
   #btnZenExit{position:fixed;top:calc(12px + env(safe-area-inset-top));left:14px;z-index:65;display:none}
   body.zen #btnZenExit{display:flex}
 
@@ -190,20 +190,20 @@
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;transform:translateY(105%);transition:transform .5s cubic-bezier(.32,.9,.35,1);
     display:flex;justify-content:center;pointer-events:none}
   .sheet.show{transform:none;pointer-events:auto}
-  .sheet-card{background:linear-gradient(165deg,#fff,#fff0f6);border-radius:26px 26px 0 0;border:2px solid #ffd3e2;border-bottom:none;
+  .sheet-card{background:linear-gradient(165deg,#fff,#fff0f6);border-radius:26px 26px 0 0;border:2px solid #ffd3e2;border-bottom:none;transition:transform .4s ease;
     box-shadow:0 -18px 50px rgba(90,50,140,.3);width:100%;max-width:640px;max-height:74vh;overflow-y:auto;padding:14px 22px calc(22px + env(safe-area-inset-bottom))}
   body[data-mode="night"] .sheet-card,body[data-mode="dusk"] .sheet-card{background:linear-gradient(165deg,#3a2563,#2a1a4c);border-color:#6b4fae;color:#f3ecff}
-  .grab{width:48px;height:5px;border-radius:99px;background:#e8c8d8;margin:2px auto 12px}
+  .grab{width:48px;height:5px;border-radius:99px;background:#e8c8d8;margin:2px auto 12px;cursor:grab;touch-action:none}
   .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
   .sheet-head h2{font-size:20px;font-weight:900}
   .sheet-head .sub{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px}
   .x-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--glass-line);background:var(--glass);color:var(--ink);cursor:pointer;
     display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex:none}
   .btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;
-    padding:11px 24px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#ff8fb8,#e7548c);box-shadow:0 12px 26px rgba(231,84,140,.35);transition:transform .2s}
+    padding:11px 24px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#d6336c,#b5175b);box-shadow:0 12px 26px rgba(231,84,140,.35);transition:transform .2s}
   .btn:active{transform:scale(.94)}
-  .btn.gold{background:linear-gradient(135deg,#ffc65c,#f2993f);box-shadow:0 12px 26px rgba(242,153,63,.35)}
-  .btn.ghost{background:transparent;color:var(--pink-deep);box-shadow:none;border:2px solid #ffb3cd}
+  .btn.gold{background:linear-gradient(135deg,#ffc65c,#f2993f);color:#4a2f04;box-shadow:0 12px 26px rgba(242,153,63,.35)}
+  .btn.ghost{background:#ffffff;color:var(--pink-deep);box-shadow:none;border:2px solid #ffb3cd}
   .btn:disabled{opacity:.5;pointer-events:none}
   .btn svg{width:17px;height:17px}
 
@@ -221,6 +221,11 @@
   .swatches{display:flex;gap:9px;margin:8px 0 4px}
   .swatch{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 -6px 10px rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.15);transition:all .2s}
   .swatch.sel{border-color:#e7548c;transform:scale(1.12)}
+  .swatch.locked{filter:saturate(.3) brightness(.75)}
+  .coat-note,.sheet-note{font-size:12px;color:var(--ink-soft);font-weight:700;margin-top:8px;line-height:1.9}
+  .btn.cant{opacity:.6}
+  .chip.done{border-color:#e8b64c;background:linear-gradient(135deg,rgba(255,214,100,.92),rgba(246,196,83,.85));color:#5a3b06}
+  .chip.done .n{color:#8a5a00}
   .field-label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-soft);margin:16px 2px 4px}
   .text-in{width:100%;font-family:inherit;font-size:15px;padding:11px 14px;border-radius:13px;border:2px solid #ffd3e2;background:rgba(255,255,255,.95);color:#3d2c53;outline:none}
   .text-in:focus{border-color:#ff8fb8}
@@ -231,14 +236,15 @@
 
   /* species guide */
   .guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px;margin-top:14px}
-  .species-card{border-radius:18px;padding:14px 10px 11px;text-align:center;cursor:pointer;border:2px solid #ffd3e2;background:rgba(255,255,255,.75);transition:transform .2s}
+  .species-card{border-radius:18px;padding:14px 10px 11px;text-align:center;cursor:pointer;border:2px solid #ffd3e2;background:rgba(255,255,255,.75);transition:transform .2s;font-family:inherit;color:inherit;width:100%}
   body[data-mode="night"] .species-card,body[data-mode="dusk"] .species-card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
   .species-card:active{transform:scale(.95)}
   .species-card.unknown{cursor:default;opacity:.75}
   .species-card .nm{font-weight:800;font-size:13px;margin-top:7px}
-  .species-card .rl{font-size:10.5px;font-weight:700;color:var(--ink-soft)}
-  .badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:5px;color:#fff}
-  .badge.common{background:#57b878}.badge.uncommon{background:#5c8ae7}.badge.rare{background:#9b7ede}.badge.legendary{background:linear-gradient(135deg,#ffc65c,#f2993f)}
+  .species-card .rl{font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .species-card .rl2{font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:2px}
+  .badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:5px;color:#fff}
+  .badge.common{background:#57b878}.badge.uncommon{background:#5c8ae7}.badge.rare{background:#9b7ede}.badge.legendary{background:linear-gradient(135deg,#ffc65c,#f2993f);color:#4a2f04}
   .badge.locked{background:#b9a8cc}
 
   /* quests */
@@ -276,9 +282,9 @@
   body[data-mode="day"]{background:linear-gradient(#a9c7d0,#dce2cd 67%,#cbd4ad);--hf1:#a4b497;--hf2:#889c79;--hm1:#889e75;--hm2:#68835d;--hn1:#6e8853;--hn2:#405e38}
   body[data-mode="day"][data-season="summer"]{background:linear-gradient(#97bfcc,#e5e6c8 68%,#dfd6ab);--hf1:#aeb78a;--hf2:#93a277;--hm1:#909d69;--hm2:#78874d;--hn1:#849054;--hn2:#4f6439}
   body[data-mode="day"][data-season="autumn"]{background:linear-gradient(#aabcc1,#e3d6b9 68%,#edcba5);--hf1:#b8a380;--hf2:#a18b63;--hm1:#a38d61;--hm2:#866e4a;--hn1:#958354;--hn2:#645737}
-  body[data-mode="day"][data-season="winter"]{background:linear-gradient(#a2b7c7,#ecede6 70%,#d8e0dc);--hf1:#d8e2df;--hf2:#bdccca;--hm1:#e0e7e2;--hm2:#becdc8;--hn1:#e3eae5;--hn2:#aabfb8}
-  body[data-mode="dusk"]{background:linear-gradient(#526278,#8c7990 54%,#d4a382 90%);--hf1:#899080;--hf2:#74786a;--hm1:#697a65;--hm2:#516454;--hn1:#53694c;--hn2:#354b3e}
-  body[data-mode="night"]{background:linear-gradient(#172438,#3b5062 72%,#526463);--hf1:#566768;--hf2:#475a5d;--hm1:#415752;--hm2:#334943;--hn1:#344b42;--hn2:#223a34}
+  body[data-mode="day"][data-season="winter"]{background:linear-gradient(#a2b7c7,#ecede6 70%,#d8e0dc);--ink-soft:#5f7086;--hf1:#d8e2df;--hf2:#bdccca;--hm1:#e0e7e2;--hm2:#becdc8;--hn1:#e3eae5;--hn2:#aabfb8}
+  body[data-mode="dusk"]{background:linear-gradient(#526278,#8c7990 54%,#d4a382 90%);--ink:#fff4e8;--ink-soft:#f3cdb8;--glass:rgba(70,40,90,.5);--glass-line:rgba(255,180,150,.4);--card-shadow:0 24px 60px rgba(40,10,40,.5);--hf1:#899080;--hf2:#74786a;--hm1:#697a65;--hm2:#516454;--hn1:#53694c;--hn2:#354b3e}
+  body[data-mode="night"]{background:linear-gradient(#172438,#3b5062 72%,#526463);--ink:#f3ecff;--ink-soft:#cbbde8;--glass:rgba(38,24,70,.58);--glass-line:rgba(180,150,255,.35);--card-shadow:0 24px 60px rgba(0,0,0,.5);--hf1:#566768;--hf2:#475a5d;--hm1:#415752;--hm2:#334943;--hn1:#344b42;--hn2:#223a34}
   .sun{background:#f5e6b0;box-shadow:0 0 55px 17px #fff1c557}
   body[data-mode="dusk"] .sun{background:#f2c18d;box-shadow:0 0 65px 24px #ffcfa353}
   #pollen,#seasonFx{opacity:.42;pointer-events:none}
@@ -300,7 +306,7 @@
     .care-btn{width:52px;height:52px}
     #careRail{left:9px}
     .nav-btn{padding:7px 12px}
-    #hint{display:none}
+    #hint{font-size:12px;padding:8px 14px}
     #statChips{top:calc(60px + env(safe-area-inset-top))}
   }
 </style>
@@ -313,6 +319,8 @@
   <div id="landscape"></div>
   <div id="seasonFx"></div>
   <div id="flowers"></div>
+  <button class="bed-key" id="bedRear" type="button" aria-label="کاشت گل در باغچه‌ی عقب با صفحه‌کلید"></button>
+  <button class="bed-key" id="bedFront" type="button" aria-label="کاشت گل در باغچه‌ی جلو با صفحه‌کلید"></button>
   <div id="bflies"></div>
   <div id="sparkles"></div>
 
@@ -332,10 +340,10 @@
     </svg>
   </div>
 
-  <div id="catWrap">
-    <div id="catBubble">میو!</div>
+  <button id="catWrap" type="button" aria-label="نوازش پنبه">
+    <div id="catBubble" aria-live="polite">میو!</div>
     <div id="catFlip"></div>
-  </div>
+  </button>
 </div>
 
 <header>
@@ -344,12 +352,12 @@
     <div><div class="ttl">پناهگاه پروانه‌ها و گربه</div><div class="sub">باغ کوچیک تو برای قدم‌زدن و کشف کردن</div></div>
   </div>
   <div class="tools">
-    <button class="tool-btn" id="btnSeason" title="تغییر فصل">
+    <button class="tool-btn" id="btnSeason" title="تغییر فصل" aria-haspopup="true" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21v-8"/><path d="M12 13c0-3.5 2.6-6 7-6 0 4.4-2.6 7-7 6zM12 13c0-3.5-2.6-6-7-6 0 4.4 2.6 7 7 6z"/></svg>
       <span class="tlbl" id="seasonLbl">بهار</span>
     </button>
-    <button class="tool-btn" id="btnMode" title="صبح، غروب، شب">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+    <button class="tool-btn" id="btnMode" title="صبح، غروب، شب" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g id="modeSun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></g><path id="modeMoon" d="M20 13.5A8.5 8.5 0 1 1 10.5 4 6.5 6.5 0 0 0 20 13.5z" style="display:none"/></svg>
       <span class="tlbl" id="modeLbl">روز</span>
     </button>
     <button class="tool-btn" id="btnSound" title="صدا">
@@ -360,8 +368,9 @@
     </button>
   </div>
 </header>
+<div id="modePop" role="group" aria-label="انتخاب فصل یا حالت روز"></div>
 <button class="tool-btn" id="btnZenExit" title="خروج از آرامش">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-6.6 9-6.6c1.5 0 2.9.3 4.1.9M21 12s-3.1 5.8-8.2 6.5M9.6 10.1c.5-.3 1.2-.5 1.9-.5 1.7 0 3 1.3 3 3 0 .4-.1.8-.2 1.1M4 4l16 16"/></svg>
   <span class="tlbl">خروج از آرامش</span>
 </button>
 
@@ -375,14 +384,17 @@
   <button class="care-btn" id="careFeed" title="غذا بده">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4.5 7-6.5 10-6.5 1 0 1.8.3 2.5.8L19 3.5c.8-.5 1.8.1 1.7 1l-.4 4.2c.5.9.8 2 .8 3.3 0 1.3-.3 2.4-.8 3.3l.4 4.2c.1.9-.9 1.5-1.7 1L15.5 18c-.7.5-1.5.8-2.5.8-3 0-7-2-10-6.8z" fill="currentColor" opacity=".25"/><path d="M7.5 12.5c1.2-.9 2.6-1.3 4-1.3M8 15.5c1 .7 2.2 1 3.4 1"/><circle cx="6.2" cy="11" r=".9" fill="currentColor"/></svg>
     غذا
+    <span class="rail-bar"><i id="railSat"></i></span>
   </button>
   <button class="care-btn" id="carePlay" title="بازی کن">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="12" r="7.5"/><path d="M4.5 9q6.5-3.5 13-1M4 13.5q7 3.5 14 .5M8 5.5q3 6 1.5 13M14 5q3.5 6.5 2 13"/><path d="M18 16q4 2.5 2.5 5-3.5 1.5-5-1"/></svg>
     بازی
+    <span class="rail-bar"><i id="railEne"></i></span>
   </button>
   <button class="care-btn" id="carePet" title="نوازش کن">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5S4.5 16.4 2.3 12C.7 8.8 2.3 5.4 5.7 5.4c1.9 0 3.2 1 4 2.2l2.3 3.1 2.3-3.1c.8-1.2 2.1-2.2 4-2.2 3.4 0 5 3.4 3.4 6.6C19.5 16.4 12 20.5 12 20.5z" transform="scale(.95) translate(.6,.6)"/></svg>
     نوازش
+    <span class="rail-bar"><i id="railHap"></i></span>
   </button>
   <button class="care-btn" id="careSleep" title="بخواب / بیدار شو">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5z"/><path d="M17 3.5l.8 1.8L19.6 6l-1.8.8L17 8.6l-.8-1.8L14.4 6l1.8-.7z" fill="currentColor" stroke="none"/></svg>
@@ -391,11 +403,11 @@
 </div>
 
 <div id="hint">توی باغچه‌های دو طرف مسیر گل بکار &nbsp;•&nbsp; روی پروانه بزن تا گونه‌اش رو بشناسی</div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Cat sheet -->
 <div class="sheet" id="sheetCat">
-  <div class="sheet-card">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="گربه‌ی من">
     <div class="grab"></div>
     <div class="sheet-head">
       <div><h2>گربه‌ی من</h2><div class="sub">همون‌طور که ازش مراقبت می‌کنی، خوشحال‌تر می‌شه</div></div>
@@ -408,6 +420,7 @@
         <input class="text-in" id="inCatName" type="text" maxlength="24" placeholder="مثلاً: پنبه، موچی، شاه‌پنبه…">
         <label class="field-label">رنگ و خال‌هاش</label>
         <div class="swatches" id="coatSwatches"></div>
+        <div class="coat-note">رنگ‌های مشکی (۶۰ جرقه) و سفید (۴۰ جرقه) قفلی‌اند؛ از جرقه‌هایی که در باغ و مأموریت‌ها جمع می‌کنی خریداری می‌شوند.</div>
       </div>
     </div>
     <label class="field-label">حال و هوای امروز</label>
@@ -426,31 +439,33 @@
 
 <!-- Guide sheet -->
 <div class="sheet" id="sheetGuide">
-  <div class="sheet-card">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="دفترچه‌ی گونه‌ها">
     <div class="grab"></div>
     <div class="sheet-head">
       <div><h2>دفترچه‌ی گونه‌ها</h2><div class="sub" id="guideSub">پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه</div></div>
       <button class="x-btn" data-close aria-label="بستن">✕</button>
     </div>
+    <div style="margin-top:12px;text-align:center"><button class="btn gold" id="btnCall" type="button">صدا زدن پروانه — ۵۰ جرقه</button></div>
     <div class="guide-grid" id="guideGrid"></div>
   </div>
 </div>
 
 <!-- Quests sheet -->
 <div class="sheet" id="sheetQuests">
-  <div class="sheet-card">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="مأموریت‌های امروز">
     <div class="grab"></div>
     <div class="sheet-head">
       <div><h2>مأموریت‌های امروز</h2><div class="sub">کارهای کوچیک و شیرین روزانه — جاشون هر روز تازه می‌شن</div></div>
       <button class="x-btn" data-close aria-label="بستن">✕</button>
     </div>
     <div id="questList"></div>
+    <div class="sheet-note">جرقه‌ها خرج هم می‌شوند: رنگ‌های قفلی گربه در شیت «گربه‌ام» و صدا زدن پروانه در دفترچه‌ی گونه‌ها.</div>
   </div>
 </div>
 
 <!-- Species modal -->
 <div class="overlay" id="speciesModal">
-  <div class="modal-card">
+  <div class="modal-card" id="speciesCard" role="dialog" aria-modal="true" aria-label="گونه‌ی پروانه">
     <div class="big-bfly" id="spBigFly"></div>
     <div id="spNewBadge" style="display:none"><span class="badge legendary">گونه‌ی تازه کشف شد!</span></div>
     <h2 id="spName" style="margin-top:6px"></h2>
@@ -730,13 +745,13 @@ window.GardenScene={layout,bedAt,depth,bloomBox,landscape};
 "use strict";
 const {butterfly:bflySVG,cat:catSVG}=window.GardenArt;
 const $ = id => document.getElementById(id);
+/* SECURITY: user-entered text (cat name) must only ever go through textContent/value — never interpolate into innerHTML. */
 const scene=$('scene'), bfliesEl=$('bflies'), flowersEl=$('flowers');
 const catWrap=$('catWrap'), catFlip=$('catFlip'), catBubble=$('catBubble');
 const yarnEl=$('yarn'), fishEl=$('fishDish');
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const FA2EN = s => String(s);
 const toFa = n => String(Math.round(n)).replace(/\d/g, d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 
 /* ============ data ============ */
@@ -783,6 +798,7 @@ const COATS = [
  {id:'white', label:'سفید', fur:'#d8d1c7', fur2:'#f2eee5', belly:'#faf7ee', stripe:'#b9ada0'},
  {id:'choco', label:'شکلاتی', fur:'#916748', fur2:'#ab8366', belly:'#dbbd9f', stripe:'#644634'}
 ];
+const LOCKED_COATS={black:60,white:40};
 const QUEST_DEFS = [
  {id:'observe', title:'ناظر پروانه‌ها', desc:'روی ۳ پروانه کلیک کن و پیداشون کن', target:3, reward:20,
   icon:'<svg viewBox="0 0 64 52"><path d="M30 24 C14 2 2 10 6 24 C9 35 22 34 30 28 C42 34 55 35 58 24 C62 10 50 2 34 24Z" fill="#fff"/><ellipse cx="32" cy="28" rx="3.4" ry="13" fill="#7a4a12"/></svg>'},
@@ -790,6 +806,8 @@ const QUEST_DEFS = [
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21v-7"/><path d="M12 14c0-3.6 2.8-6 7.5-6 0 4.6-2.9 7-7.5 6zM12 11C12 7.6 9.6 5 5.5 5c0 4.4 2.7 6.8 6.5 6z"/></svg>'},
  {id:'pet', title:'رفیق گربه', desc:'گربه رو ۳ بار نوازش کن', target:3, reward:15,
   icon:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z"/></svg>'},
+ {id:'play', title:'یار بازی', desc:'با گربه‌ات ۳ بار بازی کن', target:3, reward:15,
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="11" r="6.5"/><path d="M4 9q6-3 12-1M3.5 12.5q6.5 3 13 .5M7 5q3 6 1.5 12M13 4.5q3 6 2 13"/></svg>'},
  {id:'feed', title:'آشپز مهربان', desc:'۲ بار به گربه غذا بده', target:2, reward:15,
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.6-3.8 6-5.5 8.6-5.5.8 0 1.5.2 2.1.6L17.5 4c.7-.4 1.6.1 1.5.9l-.3 3.6c.4 1 .6 2.1.6 3.3 0 1.2-.2 2.3-.6 3.3l.3 3.6c.1.8-.8 1.3-1.5.9l-2.8-1.7c-.6.4-1.3.6-2.1.6C10 19 6.6 17.3 4 13.5z" fill="#fff" opacity=".35"/><circle cx="7.6" cy="11.4" r="1" fill="#fff"/></svg>'},
  {id:'discover', title:'کاشف گونه‌های تازه', desc:'۱ گونه‌ی پروانه‌ی جدید کشف کن', target:1, reward:30,
@@ -803,21 +821,27 @@ function defaultState(){
   const season = (m>=2&&m<=4)?'spring':(m>=5&&m<=7)?'summer':(m>=8&&m<=10)?'autumn':'winter';
   const mode = (h>=20||h<6)?'night':(h>=17)?'dusk':'day';
   return {
-    catName:'پنبه', coat:'ginger',
+    catName:'پنبه', coat:'ginger', ownedCoats:['ginger','grey','choco'], version:2, zen:false,
     stats:{satiety:72, happy:65, energy:80},
     sparkles:10,
     discovered:{}, obs:{},
     season, mode, sound:false,
     streak:1, lastVisit:todayStr(),
     quests:{date:todayStr(), counts:{}, claimed:[]},
-    flowers:14, plantings:[]
+    plantings:[]
   };
 }
 let S = defaultState();
+let storageWasCorrupt=false;
 try{
   const raw = localStorage.getItem('bf-sanctuary-v1');
   if(raw){ const saved=JSON.parse(raw); S = Object.assign(defaultState(), saved); S.stats=Object.assign({satiety:72,happy:65,energy:80}, saved.stats||{}); }
-}catch(e){}
+}catch(e){
+  storageWasCorrupt=true;
+  try{ const raw=localStorage.getItem('bf-sanctuary-v1'); if(raw) localStorage.setItem('bf-sanctuary-v1.corrupt',raw); }catch(_){}
+}
+if(!Array.isArray(S.ownedCoats)) S.ownedCoats=['ginger','grey','choco',...(LOCKED_COATS[S.coat]?[S.coat]:[])];
+S.version=2;
 function save(){ try{ localStorage.setItem('bf-sanctuary-v1', JSON.stringify(S)); }catch(e){} }
 
 /* streak & daily reset */
@@ -925,6 +949,8 @@ function layoutGarden(){
   scene.style.setProperty('--cat-width',ground.catW+'px');
   scene.style.setProperty('--walk-bottom',(h-ground.walkY)+'px');
   $('landscape').innerHTML=garden.landscape(ground);
+  $('bedRear').style.cssText=`left:16px;top:${ground.rearTop}px;width:${ground.w-32}px;height:${ground.rearBottom-ground.rearTop}px`;
+  $('bedFront').style.cssText=`left:16px;top:${ground.frontTop}px;width:${ground.w-32}px;height:${ground.frontBottom-ground.frontTop}px`;
   flowersEl.replaceChildren(); plots=[];
   for(const p of plantings) if(plots.length<ground.maxPlots) placePlot(p);
   const count=clamp(Math.floor(w/96),3,15);
@@ -939,7 +965,7 @@ function layoutGarden(){
 /* ============ butterflies ============ */
 let butterflies=[];
 function speciesById(id){ return SPECIES.find(s=>s.id===id); }
-function weightedSpecies(){
+function weightedSpecies(preferUndiscovered=false){
   let total=0; const ws=[];
   for(const sp of SPECIES){
     let w=RARITY[sp.rarity].w;
@@ -949,14 +975,15 @@ function weightedSpecies(){
     else if(t===S.mode) w*=2.4;
     else if((t==='day'&&S.mode==='night')||(t==='night'&&S.mode==='day')) w*=0.15;
     else w*=0.7;
+    if(preferUndiscovered&&!(S.discovered||{})[sp.id]) w*=6;
     ws.push(w); total+=w;
   }
   let r=Math.random()*total;
   for(let i=0;i<SPECIES.length;i++){ r-=ws[i]; if(r<=0) return SPECIES[i]; }
   return SPECIES[0];
 }
-function spawnButterfly(){
-  const sp=weightedSpecies();
+function spawnButterfly(preferUndiscovered=false){
+  const sp=weightedSpecies(preferUndiscovered);
   const {w:W,h:H,skyTop}=ground;
   const el=document.createElement('button');
   const width=Math.min(W<=560?53:67,H*.14)*(sp.size||1), height=width*92/120;
@@ -982,6 +1009,7 @@ function spawnButterfly(){
   return b;
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function paused(){ return document.hidden||!!document.querySelector('.sheet.show,.overlay.show'); }
 function flightFloor(b,x){
   const pad=b.halfH+b.halfW*.35+6;
   let floor=ground.rearBottom-8-pad;
@@ -1006,6 +1034,7 @@ function drawButterfly(b,glide){
   b.el.style.transform=`translate(${b.x-b.halfW}px,${b.y-b.halfH}px) rotate(${tilt}deg)`;
 }
 function updateButterflies(dt){
+  if(reducedMotion.matches){ for(const b of butterflies) drawButterfly(b,true); return; }
   const {w:W,h:H,skyTop}=ground, now=performance.now();
   for(const b of butterflies){
     const step=dt*(reducedMotion.matches ? .48 : 1);
@@ -1068,6 +1097,7 @@ function observeButterfly(b){
     S.discovered[sp.id]=Date.now();
     bumpQuest('discover',1);
     addSparkles(15);
+    if(Object.keys(S.discovered).length>=12) celebrateComplete();
   }
   bumpQuest('observe',1);
   const dir=b.x<scene.clientWidth/2?1:-1;
@@ -1077,6 +1107,24 @@ function observeButterfly(b){
   else popSound();
   openSpecies(sp, isNew);
   refreshHUD(); renderGuide(); save();
+}
+const CALL_COST=50;
+function callButterfly(){
+  if((S.sparkles||0)<CALL_COST){ toast('برای صدا زدن پروانه ۵۰ جرقه لازم داری — '+toFa(CALL_COST-(S.sparkles||0))+' تا کم داری'); chime([392,330],.1); return; }
+  S.sparkles-=CALL_COST; refreshHUD(); save();
+  const b=spawnButterfly(true);
+  if(!b){ S.sparkles+=CALL_COST; refreshHUD(); save(); toast('باغ الان شلوغه؛ یه لحظه صبر کن'); return; }
+  toast('یه پروانه داره میاد…');
+  chime([784,988,1175],.12);
+}
+$('btnCall').addEventListener('click',callButterfly);
+function celebrateComplete(){
+  chime([659,784,988,1319,1568],.15);
+  toast('همه‌ی ۱۲ گونه رو کشف کردی! باغ مال توئه');
+  for(const p of plots) burst(p.x,p.top+12,5,['#ffd76e','#ffb84d','#fff3c4']);
+  const cx=innerWidth/2;
+  setTimeout(()=>burst(cx,innerHeight*.3,26,['#ffd76e','#ff9ec4','#fff3c4']),350);
+  setTimeout(()=>burst(cx,innerHeight*.42,20,['#f6c453','#e7548c']),800);
 }
 function refreshVisitors(){
   const b=butterflies.find(b=>!b.leaving&&!b.flower&&document.activeElement!==b.el);
@@ -1091,10 +1139,11 @@ function refreshVisitors(){
   },850);
 }
 setInterval(()=>{
+  if(paused()) return;
   const target=clamp(4+Math.floor(plots.length/6),4,ground.w<520?6:9);
   if(butterflies.length<target) spawnButterfly();
 },2800);
-setInterval(refreshVisitors,19000);
+setInterval(()=>{ if(!paused()) refreshVisitors(); },19000);
 
 /* ============ cat ============ */
 const cat={x:0,targetX:null,state:'idle',timer:rand(2.5,5),sleeping:false};
@@ -1103,11 +1152,13 @@ function catW(){ return ground.catW; }
 function clampCatX(x){ return clamp(x,6,Math.max(6,ground.w-catW()-6)); }
 function catCenterX(){ return cat.x+catW()/2; }
 function catHeadX(){ return cat.x+catW()*(catFlip.classList.contains('face-left') ? .16 : .84); }
+function updateCatLabel(){ catWrap.setAttribute('aria-label','نوازش '+S.catName); }
 function setCoat(){
   const c=COATS.find(k=>k.id===S.coat)||COATS[0];
   const r=document.documentElement.style;
   r.setProperty('--fur',c.fur); r.setProperty('--fur2',c.fur2); r.setProperty('--belly',c.belly); r.setProperty('--stripe',c.stripe);
   document.querySelectorAll('.swatch').forEach((el,i)=>el.classList.toggle('sel', COATS[i].id===S.coat));
+  updateCatLabel();
 }
 const MEOWS=['میو!','میووو…','پُررر…','میو میو!'];
 let bubbleTimer=null;
@@ -1137,6 +1188,8 @@ function updateCat(dt){
       catWrap.classList.add('watching');
       cat.timer=rand(1.4,3);
       setTimeout(()=>catWrap.classList.remove('watching'),1200);
+    }else if(reducedMotion.matches){
+      cat.timer=rand(3,6);
     }else{
       cat.targetX=clampCatX(cat.x+rand(-ground.w*.27,ground.w*.27));
       cat.state='wander';
@@ -1149,7 +1202,10 @@ function updateCat(dt){
     const dir=Math.abs(offset)<catW()*.12?(catFlip.classList.contains('face-left')?-1:1):Math.sign(offset);
     catFlip.classList.toggle('face-left',dir<0);
     tx=playX-catW()*(dir<0 ? .14 : .86)-dir*12;
-  }else if(cat.state==='wander') tx=cat.targetX;
+  }else if(cat.state==='wander'){
+    if(reducedMotion.matches){ cat.state='idle'; cat.timer=2; }
+    else tx=cat.targetX;
+  }
   if(tx!==null){
     tx=clampCatX(tx);
     const dx=tx-cat.x, dist=Math.abs(dx);
@@ -1243,6 +1299,7 @@ function wakeCat(){
   sayMeow('میو! بیدار شدم');
 }
 catWrap.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(!cat.sleeping) petCat(); });
+catWrap.addEventListener('click',e=>{ if(e.detail===0&&!cat.sleeping) petCat(); });
 
 /* ============ stats ============ */
 function addStat(k,v){ S.stats[k]=clamp((S.stats[k]||50)+v,0,100); renderStats(); }
@@ -1251,8 +1308,15 @@ function renderStats(){
   set('barSat','valSat',S.stats.satiety);
   set('barHap','valHap',S.stats.happy);
   set('barEne','valEne',S.stats.energy);
+  const rail=(id,v)=>{ const el=$(id); el.style.width=v+'%'; el.style.background=v<35?'#d64545':''; };
+  rail('railSat',S.stats.satiety);
+  rail('railHap',S.stats.happy);
+  rail('railEne',S.stats.energy);
+  $('careFeed').classList.toggle('warn',S.stats.satiety<35);
 }
+let satBand=100;
 setInterval(()=>{
+  if(paused()) return;
   if(cat.sleeping){ S.stats.energy=clamp(S.stats.energy+2.6,0,100); S.stats.satiety=clamp(S.stats.satiety-0.12,0,100); }
   else{
     S.stats.satiety=clamp(S.stats.satiety-0.14,0,100);
@@ -1261,6 +1325,9 @@ setInterval(()=>{
     S.stats.happy=clamp(S.stats.happy+drift,0,100);
   }
   renderStats();
+  const band=S.stats.satiety<25?25:S.stats.satiety<50?50:100;
+  if(band<satBand&&!cat.sleeping) sayMeow(band===25?'میو… خیلی گرسنمه!':'میو! یه کم گرسنمه؟');
+  if(band!==satBand) satBand=band;
 },1000);
 setInterval(save,6000);
 
@@ -1275,22 +1342,30 @@ function refreshHUD(){
   $('chipSparkles').textContent=toFa(S.sparkles||0);
   $('chipStreak').textContent=toFa(S.streak||1);
   $('guideSub').textContent = found>=12 ? 'آفرین! همه‌ی گونه‌ها رو پیدا کردی — باغ مال توئه' : `پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه — تا حالا ${toFa(found)} از ۱۲ تا`;
+  $('chipSpecies').parentElement.classList.toggle('done',found>=12);
+  const cb=$('btnCall'); if(cb) cb.classList.toggle('cant',(S.sparkles||0)<CALL_COST);
 }
 function scheduleSparkle(){
   setTimeout(()=>{
+    if(paused()){ scheduleSparkle(); return; }
     const box=$('sparkles');
-    const el=document.createElement('div'); el.className='sparkle-pick';
-    el.innerHTML=`<svg viewBox="0 0 24 24" width="44" height="44"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" fill="#f6c453" stroke="#fff" stroke-width="1"/></svg>`;
+    const el=document.createElement('button'); el.type='button'; el.className='sparkle-pick';
+    el.setAttribute('aria-label','جمع‌کردن ۵ جرقه');
+    el.innerHTML=`<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" fill="#f6c453" stroke="#fff" stroke-width="1"/></svg>`;
     el.style.left=rand(8,88)+'%'; el.style.top=rand(16,55)+'%';
     box.appendChild(el);
     const kill=setTimeout(()=>el.remove(),13000);
-    el.addEventListener('pointerdown', e=>{
+    let collected=false;
+    const collect=e=>{
+      if(collected) return; collected=true;
       e.stopPropagation(); clearTimeout(kill); el.remove();
       addSparkles(5); save();
-      burst(e.clientX,e.clientY,12,['#ffd76e','#ffb84d']);
+      burst(e.clientX||innerWidth/2,e.clientY||innerHeight/2,12,['#ffd76e','#ffb84d']);
       chime([988,1175,1568],.13);
       toast('+۵ جرقه جمع کردی');
-    });
+    };
+    el.addEventListener('pointerdown',collect);
+    el.addEventListener('click',e=>{ if(e.detail===0) collect(e); });
     scheduleSparkle();
   }, rand(16000,30000));
 }
@@ -1331,17 +1406,20 @@ function renderQuests(){
 }
 
 /* ============ guide ============ */
+const timeShort=t=>({day:'روزها',dusk:'غروب‌ها',night:'شب‌ها',any:'همه‌ی وقت‌ها'})[t]||'روزها';
 function renderGuide(){
   const grid=$('guideGrid'); grid.innerHTML='';
   SPECIES.forEach(sp=>{
     const known=!!S.discovered[sp.id];
-    const card=document.createElement('div');
+    const card=document.createElement(known?'button':'div');
+    if(known){ card.type='button'; card.setAttribute('aria-label','مشاهدهٔ '+sp.name); }
     card.className='species-card'+(known?'':' unknown');
     const seasonsTxt=sp.seasons.map(s=>SEASONS[s].label).join('، ');
     card.innerHTML=`
       <div style="opacity:${known?1:.28};filter:${known?'none':'grayscale(1)'}">${bflySVG(sp,74,60)}</div>
       <div class="nm">${known?sp.name:'؟؟؟'}</div>
       <div class="rl">${known?sp.habitat:'هنوز توی باغ پیداش نکردی'}</div>
+      ${known?'':`<div class="rl2">فصل: ${seasonsTxt} • ${timeShort(sp.time)}</div>`}
       <span class="badge ${known?RARITY[sp.rarity].cls:'locked'}">${known?RARITY[sp.rarity].label:(sp.seasons.includes(S.season)?'این فصل دیده می‌شه':'فصل دیگه‌ای میاد')}</span>`;
     if(known) card.addEventListener('click',()=>{ closeSheets(); openSpecies(sp,false); });
     grid.appendChild(card);
@@ -1351,6 +1429,7 @@ function renderGuide(){
 function openSpecies(sp,isNew){
   $('spBigFly').innerHTML=bflySVG(sp,150,116);
   $('spNewBadge').style.display=isNew?'block':'none';
+  if(isNew) $('spNewBadge').firstElementChild.textContent=Object.keys(S.discovered||{}).length>=12?'دوازدهمین گونه! کالکشن کامل شد':'گونه‌ی تازه کشف شد!';
   $('spName').textContent=sp.name;
   $('spLatin').textContent=sp.latin;
   const b=$('spBadge'); b.textContent=RARITY[sp.rarity].label; b.className='badge '+RARITY[sp.rarity].cls;
@@ -1362,10 +1441,30 @@ function openSpecies(sp,isNew){
     `<span class="meta-chip">${timeTxt}</span>`+
     `<span class="meta-chip">زیستگاه: ${sp.habitat}</span>`+
     `<span class="meta-chip">تا حالا ${toFa(obs)} بار دیدیش</span>`;
+  $('speciesCard').setAttribute('aria-label',sp.name);
   $('speciesModal').classList.add('show');
+  openDialogFocus($('speciesCard'));
 }
-$('spClose').addEventListener('click',()=>$('speciesModal').classList.remove('show'));
-$('speciesModal').addEventListener('pointerdown',e=>{ if(e.target.id==='speciesModal') $('speciesModal').classList.remove('show'); });
+$('spClose').addEventListener('click',()=>closeSpecies());
+$('speciesModal').addEventListener('pointerdown',e=>{ if(e.target.id==='speciesModal') closeSpecies(); });
+
+/* keyboard planting: bed buttons are pointer-transparent, activation retries free slots */
+function plantFromKeyboard(bed){
+  const g=ground; if(!g) return;
+  for(let attempt=0;attempt<28;attempt++){
+    const u=rand(.04,.96), d=rand(.12,.88);
+    const y=bed==='rear' ? g.rearTop+(g.rearBottom-g.rearTop)*d : g.frontTop+(g.frontBottom-g.frontTop)*d;
+    const err=plantInBed(u*g.w,y);
+    if(!err){
+      bumpQuest('plant',1); popSound(); save(); toast('گل کاشتی!');
+      return;
+    }
+    if(err==='space'&&plots.length>=g.maxPlots){ toast('باغچه پر شده؛ دیگه جا نیست'); return; }
+  }
+  toast('اینجا جا پیدا نشد؛ دوباره تلاش کن');
+}
+$('bedRear').addEventListener('click',()=>plantFromKeyboard('rear'));
+$('bedFront').addEventListener('click',()=>plantFromKeyboard('front'));
 
 /* ============ scene interaction ============ */
 scene.addEventListener('pointerdown', e=>{
@@ -1440,7 +1539,7 @@ function birdChirp(){
   const base=rand(2200,3400);
   tone(base,0,.12,.035); tone(base*1.25,.14,.1,.03); tone(base*.9,.26,.16,.025);
 }
-setInterval(()=>{ if(Math.random()<0.55) birdChirp(); },9000);
+setInterval(()=>{ if(!paused()&&Math.random()<0.55) birdChirp(); },9000);
 $('btnSound').addEventListener('click',()=>{
   S.sound=!S.sound; save();
   $('soundWaves').setAttribute('opacity',S.sound?'1':'0.35');
@@ -1452,58 +1551,159 @@ $('btnSound').addEventListener('click',()=>{
 function applyMode(){
   document.body.dataset.mode=S.mode;
   $('modeLbl').textContent=MODE_LABEL[S.mode];
+  const night=S.mode==='night';
+  $('modeSun').style.display=night?'none':'';
+  $('modeMoon').style.display=night?'':'none';
 }
 function applySeason(){
   document.body.dataset.season=S.season;
   $('seasonLbl').textContent=SEASONS[S.season].label;
   buildSeasonFx();
 }
-$('btnMode').addEventListener('click',()=>{
-  const i=MODES.indexOf(S.mode);
-  S.mode=MODES[(i+1)%MODES.length];
-  applyMode(); save();
-  refreshVisitors();
-  toast(S.mode==='night'?'شب شد؛ شاپرک ماه بیرون می‌آد':S.mode==='dusk'?'غروب؛ وقت پروانه‌ی فیروزه‌ایه':'روز؛ باغ پر نوره');
-  chime(S.mode==='night'?[392,494,587]:[587,740,880],.11);
+const popEl=$('modePop');
+function popOpen(){ return popEl.classList.contains('show'); }
+function closePop(focusBack){
+  popEl.classList.remove('show');
+  $('btnSeason').setAttribute('aria-expanded','false');
+  $('btnMode').setAttribute('aria-expanded','false');
+  if(focusBack) $(popEl.dataset.from==='season'?'btnSeason':'btnMode').focus();
+}
+function pickSeason(k){
+  if(k!==S.season){
+    S.season=k; applySeason(); save();
+    for(const plot of plots) colorPlot(plot);
+    if(butterflies.length<(ground.w<520?6:9)) spawnButterfly();
+    else refreshVisitors();
+    toast('فصل '+SEASONS[k].label+' از راه رسید');
+    chime([659,784,1047],.12);
+  }
+  closePop(true);
+}
+function pickMode(m){
+  if(m!==S.mode){
+    S.mode=m; applyMode(); save();
+    refreshVisitors();
+    toast(m==='night'?'شب شد؛ شاپرک ماه بیرون می‌آد':m==='dusk'?'غروب؛ وقت پروانه‌ی فیروزه‌ایه':'روز؛ باغ پر نوره');
+    chime(m==='night'?[392,494,587]:[587,740,880],.11);
+  }
+  closePop(true);
+}
+function openPop(kind){
+  if(popOpen()&&popEl.dataset.from===kind){ closePop(true); return; }
+  popEl.dataset.from=kind;
+  popEl.innerHTML='';
+  const items=kind==='season'
+    ? Object.entries(SEASONS).map(([k,v])=>({label:v.label,sel:S.season===k,fn:()=>pickSeason(k)}))
+    : MODES.map(m=>({label:MODE_LABEL[m],sel:S.mode===m,fn:()=>pickMode(m)}));
+  for(const it of items){
+    const b=document.createElement('button');
+    b.type='button'; b.className='pop-btn'+(it.sel?' sel':'');
+    b.textContent=it.label; b.setAttribute('aria-pressed',it.sel?'true':'false');
+    b.addEventListener('click',it.fn);
+    popEl.appendChild(b);
+  }
+  popEl.classList.add('show');
+  $('btnSeason').setAttribute('aria-expanded',kind==='season'?'true':'false');
+  $('btnMode').setAttribute('aria-expanded',kind==='mode'?'true':'false');
+  const sel=popEl.querySelector('.pop-btn.sel')||popEl.querySelector('.pop-btn');
+  if(sel) sel.focus();
+}
+$('btnMode').addEventListener('click',()=>openPop('mode'));
+$('btnSeason').addEventListener('click',()=>openPop('season'));
+document.addEventListener('pointerdown',e=>{
+  if(!popOpen()) return;
+  if(e.target.closest('#modePop')||e.target.closest('#btnMode')||e.target.closest('#btnSeason')) return;
+  closePop(false);
 });
-$('btnSeason').addEventListener('click',()=>{
-  const keys=Object.keys(SEASONS);
-  S.season=keys[(keys.indexOf(S.season)+1)%keys.length];
-  applySeason(); save();
-  for(const plot of plots) colorPlot(plot);
-  if(butterflies.length<(ground.w<520?6:9)) spawnButterfly();
-  else refreshVisitors();
-  toast('فصل '+SEASONS[S.season].label+' از راه رسید');
-  chime([659,784,1047],.12);
-});
-$('btnZen').addEventListener('click',()=>{
-  document.body.classList.add('zen');
+function enterZen(){
+  document.body.classList.add('zen'); S.zen=true; save();
+  closePop(false);
   closeSheets(); $('speciesModal').classList.remove('show');
   toast('حالت آرامش — فقط باغ، گربه و پروانه‌ها');
-});
-$('btnZenExit').addEventListener('click',()=>document.body.classList.remove('zen'));
+}
+function exitZen(){ document.body.classList.remove('zen'); S.zen=false; save(); }
+$('btnZen').addEventListener('click',enterZen);
+$('btnZenExit').addEventListener('click',exitZen);
 
 /* ============ sheets / nav ============ */
 const sheets={cat:$('sheetCat'),guide:$('sheetGuide'),quests:$('sheetQuests')};
-function closeSheets(){
+let lastFocus=null;
+function focusablesIn(el){return [...el.querySelectorAll('button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(n=>n.getClientRects().length);}
+function openDialogFocus(container){
+  lastFocus=document.activeElement;
+  const target=container.querySelector('[data-close]')||container.querySelector('#spClose')||focusablesIn(container)[0];
+  if(target) target.focus();
+}
+function restoreFocus(){
+  if(lastFocus&&document.contains(lastFocus)&&typeof lastFocus.focus==='function') lastFocus.focus();
+  lastFocus=null;
+}
+function closeSheets(restore=true){
+  const wasOpen=Object.values(sheets).some(s=>s.classList.contains('show'));
   Object.values(sheets).forEach(s=>s.classList.remove('show'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   $('navGarden').classList.add('active');
+  if(restore&&wasOpen) restoreFocus();
+}
+function closeSpecies(){
+  if(!$('speciesModal').classList.contains('show')) return;
+  $('speciesModal').classList.remove('show');
+  restoreFocus();
 }
 function openSheet(name){
-  closeSheets();
+  closeSheets(false);
   sheets[name].classList.add('show');
   const map={cat:'navCat',guide:'navGuide',quests:'navQuests'};
   $(map[name]).classList.add('active');
   if(name==='cat'){ renderStats(); }
   if(name==='guide'){ renderGuide(); }
   if(name==='quests'){ renderQuests(); }
+  openDialogFocus(sheets[name]);
 }
 $('navGarden').addEventListener('click',closeSheets);
 $('navGuide').addEventListener('click',()=>openSheet('guide'));
 $('navQuests').addEventListener('click',()=>openSheet('quests'));
 $('navCat').addEventListener('click',()=>openSheet('cat'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
+/* drag the grab handle down to dismiss a sheet */
+document.querySelectorAll('.grab').forEach(g=>{
+  let startY=0,dy=0,dragging=false;
+  const card=()=>g.closest('.sheet-card');
+  g.addEventListener('pointerdown',e=>{
+    dragging=true; startY=e.clientY; dy=0;
+    card().style.transition='none';
+    try{ g.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  g.addEventListener('pointermove',e=>{
+    if(!dragging) return;
+    dy=Math.max(0,e.clientY-startY);
+    card().style.transform=`translateY(${dy}px)`;
+  });
+  const endDrag=()=>{
+    if(!dragging) return;
+    dragging=false;
+    const c=card(); c.style.transition=''; c.style.transform='';
+    if(dy>70) closeSheets();
+    dy=0;
+  };
+  g.addEventListener('pointerup',endDrag);
+  g.addEventListener('pointercancel',endDrag);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(popOpen()){ closePop(true); return; }
+    if($('speciesModal').classList.contains('show')) closeSpecies();
+    else closeSheets();
+    return;
+  }
+  if(e.key!=='Tab') return;
+  const open=$('speciesModal').classList.contains('show')?$('speciesCard'):Object.values(sheets).find(s=>s.classList.contains('show'));
+  if(!open) return;
+  const f=focusablesIn(open); if(!f.length) return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
 
 /* care rail + panel buttons */
 $('careFeed').addEventListener('click',feedCat);
@@ -1515,22 +1715,35 @@ $('panelPet').addEventListener('click',()=>petCat(true));
 $('careSleep').addEventListener('click',toggleSleep);
 
 /* coat swatches + name */
-(function coats(){
-  const box=$('coatSwatches');
+function buildSwatches(){
+  const box=$('coatSwatches'); box.innerHTML='';
   COATS.forEach(c=>{
+    const owned=(S.ownedCoats||[]).includes(c.id);
+    const cost=LOCKED_COATS[c.id];
     const b=document.createElement('button');
-    b.className='swatch'; b.title=c.label; b.setAttribute('aria-label',c.label);
+    b.type='button';
+    b.className='swatch'+(owned?'':' locked');
+    b.title=owned?c.label:`${c.label} — قفلی، ${toFa(cost)} جرقه`;
+    b.setAttribute('aria-label',owned?c.label:`${c.label}، قفلی با ${toFa(cost)} جرقه`);
     b.style.background=`linear-gradient(145deg, ${c.fur2}, ${c.fur})`;
     b.addEventListener('click',()=>{
-      S.coat=c.id; setCoat(); save();
+      if(!owned){
+        if((S.sparkles||0)<cost){ toast(`برای رنگ ${c.label}، ${toFa(cost)} جرقه لازم داری — ${toFa(cost-(S.sparkles||0))} تا کم داری`); chime([392,330],.1); return; }
+        S.sparkles-=cost; S.ownedCoats.push(c.id); refreshHUD();
+        const r=b.getBoundingClientRect(); burst(r.left+r.width/2,r.top,14,['#ffd76e','#ffb84d']);
+        toast(`رنگ ${c.label} آزاد شد!`);
+        chime([659,880,1175],.12);
+      }
+      S.coat=c.id; buildSwatches(); setCoat(); save();
       sayMeow('میو! رنگ جدیدم چطوره؟');
-      chime([659,880],.12);
+      if(owned) chime([659,880],.12);
     });
     box.appendChild(b);
   });
-})();
+}
+buildSwatches();
 $('inCatName').addEventListener('input',e=>{
-  S.catName=e.target.value.trim()||'پنبه'; save();
+  S.catName=e.target.value.trim()||'پنبه'; updateCatLabel(); save();
 });
 $('inCatName').addEventListener('change',()=>{ toast('سلام '+S.catName+'!'); });
 
@@ -1546,13 +1759,16 @@ function toast(msg){
 let lastT=performance.now();
 function loop(t){
   const dt=Math.min(0.05,(t-lastT)/1000); lastT=t;
-  updateButterflies(dt);
-  updateCat(dt);
+  if(!paused()){
+    updateButterflies(dt);
+    updateCat(dt);
+  }
   requestAnimationFrame(loop);
 }
 
 /* ============ init ============ */
 applyMode(); applySeason();
+if(S.zen) document.body.classList.add('zen');
 $('soundWaves').setAttribute('opacity',S.sound?'1':'0.35');
 $('inCatName').value=S.catName||'پنبه';
 catFlip.innerHTML=catSVG();
@@ -1563,23 +1779,28 @@ cat.x=clampCatX((ground.w-ground.catW)*.55);
 catWrap.style.left=cat.x+'px';
 for(let i=0;i<5;i++) spawnButterfly();
 renderStats(); renderQuests(); renderGuide(); refreshHUD();
-if(+S.stats.satiety<25) setTimeout(()=>sayMeow('میو… گرسنمه'),2500);
-else setTimeout(()=>sayMeow('میو! خوش اومدی به باغ'),1600);
+setTimeout(()=>sayMeow('میو! خوش اومدی به باغ'),1600);
 setTimeout(()=>toast(S.streak>1?('بازگشتت رو جشن می‌گیریم — '+toFa(S.streak)+' روز پیاپی!'):'به پناهگاه خوش اومدی — باغچه‌های دو طرف مسیر جای گل کاشتنه'),3200);
+if(!Object.keys(S.discovered||{}).length) setTimeout(()=>toast('جرقه‌ها رو توی شیت گربه خرج کن؛ رنگ‌های قفلی منتظرتن'),6800);
+if(storageWasCorrupt) setTimeout(()=>toast('ذخیره‌ی قبلی خراب بود و باغ از اول شروع شد'),7200);
 scheduleSparkle();
 requestAnimationFrame(loop);
+let resizeTimer=null;
 window.addEventListener('resize',()=>{
-  if(ground.w===scene.clientWidth&&ground.h===scene.clientHeight) return;
-  const before=ground;
-  layoutGarden();
-  cat.x=clampCatX(cat.x*ground.w/before.w);
-  if(cat.targetX!==null) cat.targetX=clampCatX(cat.targetX*ground.w/before.w);
-  catWrap.style.left=cat.x+'px';
-  for(const b of butterflies){
-    b.x=clamp(b.x*ground.w/before.w,b.halfW+6,ground.w-b.halfW-6);
-    b.y=clamp(b.y*ground.h/before.h,ground.skyTop,flightFloor(b,b.x));
-    drawButterfly(b,false);
-  }
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    if(ground.w===scene.clientWidth&&ground.h===scene.clientHeight) return;
+    const before=ground;
+    layoutGarden();
+    cat.x=clampCatX(cat.x*ground.w/before.w);
+    if(cat.targetX!==null) cat.targetX=clampCatX(cat.targetX*ground.w/before.w);
+    catWrap.style.left=cat.x+'px';
+    for(const b of butterflies){
+      b.x=clamp(b.x*ground.w/before.w,b.halfW+6,ground.w-b.halfW-6);
+      b.y=clamp(b.y*ground.h/before.h,ground.skyTop,flightFloor(b,b.x));
+      drawButterfly(b,false);
+    }
+  },150);
 });
 window.addEventListener('beforeunload',save);
 })();
