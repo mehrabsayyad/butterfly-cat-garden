@@ -259,6 +259,19 @@
   .quest .qbar>i{display:block;height:100%;background:linear-gradient(90deg,#7cc8ff,#57b878);border-radius:99px;transition:width .6s}
   .claim-btn{flex:none;font-size:12px;padding:9px 16px}
 
+  /* art / wallpaper studio */
+  .wp-themes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .wp-theme{border:2px solid #ffd3e2;background:rgba(255,255,255,.75);color:inherit;font-family:inherit;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;cursor:pointer}
+  body[data-mode="night"] .wp-theme,body[data-mode="dusk"] .wp-theme{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+  .wp-theme.sel{border-color:#e7548c;background:linear-gradient(135deg,#ff8fb8,#e7548c);color:#fff}
+  .wp-seg{display:flex;background:rgba(160,120,200,.18);border-radius:999px;padding:4px;gap:4px;margin-top:12px}
+  .wp-seg button{flex:1;border:none;background:transparent;font-family:inherit;font-weight:800;font-size:13px;color:var(--ink-soft);padding:9px;border-radius:999px;cursor:pointer}
+  .wp-seg button.sel{background:#fff;color:#3d2c53;box-shadow:0 6px 16px rgba(90,50,140,.2)}
+  body[data-mode="night"] .wp-seg button.sel{background:#4a3578;color:#fff}
+  #wpPreviewWrap{margin-top:14px;border-radius:18px;overflow:hidden;border:2px solid #ffd3e2;background:#1a1035;min-height:120px;display:flex;align-items:center;justify-content:center}
+  #wpPreview{width:100%;height:auto;display:block}
+  .wp-actions{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
   /* species modal */
   .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;
     background:rgba(46,28,80,.34);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s}
@@ -277,6 +290,10 @@
   .burst-p{position:fixed;z-index:55;pointer-events:none}
   .ripple{position:absolute;border-radius:50%;border:2px solid #e5d3a0b3;z-index:6;pointer-events:none;animation:rippleOut .8s ease-out forwards}
   @keyframes rippleOut{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+  .beacon-ring{position:absolute;width:120px;height:120px;border-radius:50%;z-index:7;pointer-events:none;
+    border:3px solid rgba(255,214,110,.9);box-shadow:0 0 30px 8px rgba(255,214,110,.55),inset 0 0 24px rgba(255,240,200,.5);
+    transform:translate(-50%,-50%);animation:beaconOut 1.6s ease-out forwards}
+  @keyframes beaconOut{0%{transform:translate(-50%,-50%) scale(.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
 
   /* A quieter backdrop keeps the wildlife easy to see. */
   body[data-mode="day"]{background:linear-gradient(#a9c7d0,#dce2cd 67%,#cbd4ad);--hf1:#a4b497;--hf2:#889c79;--hm1:#889e75;--hm2:#68835d;--hn1:#6e8853;--hn2:#405e38}
@@ -305,7 +322,7 @@
     .tool-btn .tlbl{display:none}
     .care-btn{width:52px;height:52px}
     #careRail{left:9px}
-    .nav-btn{padding:7px 12px}
+    .nav-btn{padding:7px 8px;font-size:10px}
     #hint{font-size:12px;padding:8px 14px}
     #statChips{top:calc(60px + env(safe-area-inset-top))}
   }
@@ -375,7 +392,7 @@
 </button>
 
 <div id="statChips">
-  <span class="chip"><svg viewBox="0 0 64 52"><path d="M30 24 C14 2 2 10 6 24 C9 35 22 34 30 28 C42 34 55 35 58 24 C62 10 50 2 34 24Z" fill="#ff7eb0"/><ellipse cx="32" cy="28" rx="3.4" ry="13" fill="#4a3566"/></svg> گونه‌ها <span class="n" id="chipSpecies">۰/۱۲</span></span>
+  <span class="chip"><svg viewBox="0 0 64 52"><path d="M30 24 C14 2 2 10 6 24 C9 35 22 34 30 28 C42 34 55 35 58 24 C62 10 50 2 34 24Z" fill="#ff7eb0"/><ellipse cx="32" cy="28" rx="3.4" ry="13" fill="#4a3566"/></svg> گونه‌ها <span class="n" id="chipSpecies">۰/۲۰</span></span>
   <span class="chip"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" fill="#f6c453"/></svg> جرقه <span class="n" id="chipSparkles">۰</span></span>
   <span class="chip"><svg viewBox="0 0 24 24" fill="#e7548c"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z"/></svg> روزهای پیاپی <span class="n" id="chipStreak">۱</span></span>
 </div>
@@ -445,7 +462,7 @@
       <div><h2>دفترچه‌ی گونه‌ها</h2><div class="sub" id="guideSub">پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه</div></div>
       <button class="x-btn" data-close aria-label="بستن">✕</button>
     </div>
-    <div style="margin-top:12px;text-align:center"><button class="btn gold" id="btnCall" type="button">صدا زدن پروانه — ۵۰ جرقه</button></div>
+    <div style="margin-top:12px;text-align:center"><button class="btn gold" id="btnCall" type="button">صدا زدن پروانه — ۵۰ جرقه</button><div class="sheet-note" id="callHint" style="margin-top:8px"></div></div>
     <div class="guide-grid" id="guideGrid"></div>
   </div>
 </div>
@@ -460,6 +477,28 @@
     </div>
     <div id="questList"></div>
     <div class="sheet-note">جرقه‌ها خرج هم می‌شوند: رنگ‌های قفلی گربه در شیت «گربه‌ام» و صدا زدن پروانه در دفترچه‌ی گونه‌ها.</div>
+  </div>
+</div>
+
+<!-- Art / wallpaper sheet -->
+<div class="sheet" id="sheetArt">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="گالری و والپیپر">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div><h2>گالری والپیپر</h2><div class="sub">باغت رو به اندازه‌ی 4K خروجی بگیر و والپیپر گوشی‌ات کن</div></div>
+      <button class="x-btn" data-close aria-label="بستن">✕</button>
+    </div>
+    <div class="wp-themes" id="wpThemes"></div>
+    <div class="wp-seg" id="wpOrients">
+      <button type="button" data-orient="landscape">افقی 4K ‏(۳۸۴۰×۲۱۶۰)</button>
+      <button type="button" data-orient="portrait">عمودی گوشی ‏(۲۱۶۰×۳۸۴۰)</button>
+    </div>
+    <div id="wpPreviewWrap"><img id="wpPreview" alt="پیش‌نمایش والپیپر باغ"></div>
+    <div class="wp-actions">
+      <button class="btn gold" id="wpDownload">دانلود والپیپر 4K</button>
+      <button class="btn ghost" id="wpShare">اشتراک‌گذاری</button>
+    </div>
+    <div class="sheet-note">والپیپر از باغِ همین لحظه‌ی تو ساخته می‌شه: فصل، حال‌وهوای روز و گربه‌ی خودت — یا کالکشنی از گونه‌هایی که کشف کردی.</div>
   </div>
 </div>
 
@@ -489,6 +528,10 @@
   <button class="nav-btn" id="navQuests">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
     مأموریت‌ها
+  </button>
+  <button class="nav-btn" id="navArt">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16.5 16.5 12l-6 6"/></svg>
+    گالری
   </button>
   <button class="nav-btn" id="navCat">
     <svg viewBox="0 0 200 200"><polygon points="66,44 56,10 90,28" fill="currentColor"/><polygon points="134,44 144,10 110,28" fill="currentColor"/><circle cx="100" cy="78" r="52" fill="currentColor"/><ellipse cx="83" cy="76" rx="6" ry="8" fill="#fff" opacity=".85"/><ellipse cx="117" cy="76" rx="6" ry="8" fill="#fff" opacity=".85"/></svg>
@@ -523,7 +566,15 @@ const wingStyles={
   fiery:['round','#f69048','#ab492d','#412f29'],
   turquoise:['morpho','#66d6eb','#285aa9','#202738'],
   golden:['white','#f7c65f','#d18a36','#46352a'],
-  sable:['round','#8b7057','#483729','#342620']
+  sable:['round','#8b7057','#483729','#342620'],
+  peacock:['brush','#c0392b','#5c1f16','#2c1410'],
+  'red-admiral':['brush','#8c2f36','#2c1e2e','#1d1420'],
+  'clouded-yellow':['white','#ffd94d','#e08a2d','#7a4a1e'],
+  comma:['brush','#d97e2e','#6e3a14','#3a2410'],
+  'silver-fritillary':['monarch','#e8823a','#8c4a22','#3a2412'],
+  'hummingbird-moth':['moth','#a8703a','#4e3018','#3a2517'],
+  'winter-moth':['moth','#b8b0a4','#5f574c','#454033'],
+  'mountain-white':['white','#ffffff','#c3cede','#5a6474']
 };
 const path=(d,fill,extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
 const stroke=(d,color,width,opacity=1)=>path(d,'none',`stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"`);
@@ -542,7 +593,15 @@ const wingMarkings={
   fiery:()=>path('M-46 3Q-26 9-3-2L-5 17Q-26 30-40 19Z','#52392f')+stroke('M-44 12Q-37 23-24 25Q-16 26-10 20','#ee854a',3.8)+dots([[-42,-31,2.3],[-35,-25,2.3],[-29,-30,2],[-30,-16,2.5],[-22,-20,2.1],[-18,-11,1.9]],'#482b25'),
   turquoise:()=>stroke('M-55-45Q-64-37-52-18Q-46-9-33-6M-50-1Q-60 10-49 17Q-46 27-32 30Q-23 35-11 26','#202738',5.4)+dots([[-53,-39,1.4],[-55,-32,1.2],[-52,-26,1.15]],'#e0e5d7'),
   golden:()=>stroke('M-50-45Q-58-34-48-18Q-43-9-33-6M-45-1Q-55 13-42 22Q-29 36-13 23','#46352a',5.2)+dots([[-29,-18,2.9],[-24,12,2.5]],'#a45430'),
-  sable:()=>stroke('M-49-35Q-41-21-22-14M-43 5Q-34 19-14 19','#a76b42',8,.83)+dots([[-42,-27,2.55],[-36,-22,2.7],[-29,-17,2.55],[-36,12,2],[-28,16,2],[-19,17,1.8]],'#30241c')+dots([[-42,-27,.7],[-36,-22,.7],[-29,-17,.7]],'#e5d3b1')
+  sable:()=>stroke('M-49-35Q-41-21-22-14M-43 5Q-34 19-14 19','#a76b42',8,.83)+dots([[-42,-27,2.55],[-36,-22,2.7],[-29,-17,2.55],[-36,12,2],[-28,16,2],[-19,17,1.8]],'#30241c')+dots([[-42,-27,.7],[-36,-22,.7],[-29,-17,.7]],'#e5d3b1'),
+  peacock:()=>stroke('M-52-40Q-40-20-12-10M-48-4Q-30 14-8 16','#2c1410',7)+spots(-30,-22,6.5,'#7a4a8c')+spots(-26,10,5.5,'#3a6a9c')+dots([[-44,-34,1.4],[-46,-28,1.3],[-40,14,1.3]],'#f5e8cf'),
+  'red-admiral':()=>path('M-46-30L-30-38-14-24-28-14Z','#a8232e')+path('M-40 6Q-26 14-10 12L-12 20Q-28 24-42 14Z','#a8232e')+dots([[-48,-40,1.6],[-44,-36,1.5],[-40,-32,1.4]],'#f2ede2'),
+  'clouded-yellow':()=>stroke('M-52-42Q-58-20-40-8M-46-2Q-52 14-38 24Q-20 32-6 18','#e0a53c',4.5)+dots([[-28,-14,2.4],[-26,8,2]],'#8c5a1e'),
+  comma:()=>path('M-30 4q4-3 3-8-4 0-5 4 3 1 2 4Z','#f2ede2')+stroke(veins,'#4a2c12',1.2,.7)+dots([[-38,-24,2],[-30,-18,1.8],[-36,10,1.8]],'#4a2c12'),
+  'silver-fritillary':()=>stroke('M-50-32Q-30-22-10-14M-46-8Q-28 2-8 6M-42 8Q-26 18-10 18','#e8e2d4',2.6)+stroke(veins,'#3a2412',1.4,.8),
+  'hummingbird-moth':()=>stroke('M-56-30Q-34-22-14-12M-52-6Q-32 4-12 8','#d9c39a',4.6)+stroke('M-54-27Q-34-19-15-10M-50-3Q-31 7-13 10','#4e3018',1.6),
+  'winter-moth':()=>stroke('M-52-30Q-30-20-8-10M-50-10Q-30 0-8 4M-48 10Q-30 18-10 18','#ded6c4',2.2)+dots([[-30,-12,1.6],[-28,6,1.5]],'#454033'),
+  'mountain-white':()=>path('M-57-45Q-48-45-39-41Q-38-36-29-28Q-42-29-49-22Z','#3a4450')+dots([[-32,-18,2.7],[-26,-9,2.4]],'#3a4450')
 };
 let nextArtId=0;
 function butterfly(sp,w,h,animated=false){
@@ -788,7 +847,23 @@ const SPECIES = [
  {id:'golden', name:'پروانه‌ی خورشید طلایی', latin:'Colias aurora', rarity:'legendary', colors:['#ffd76e','#f2993f'], size:1.1, glow:true,
   seasons:['spring','summer'], time:'day', habitat:'نیمروزهای آفتابی بهار و تابستان', fact:'کمیاب‌ترین مهمان باغ؛ آن‌قدر نور از بال‌هایش بازمی‌تابد که در نور ظهر مثل یک تکه خورشید کوچک روی گل‌ها می‌درخشد.'},
  {id:'sable', name:'شب‌پره‌ی قهوه‌ای', latin:'Erebia aethiops', rarity:'uncommon', colors:['#b08a5c','#7a5a38'], size:.95,
-  seasons:['autumn'], time:'any', habitat:'سایه‌ی خنک درختان در پاییز', fact:'رنگ خاکی‌اش استتارش می‌کند؛ در سایه‌ی برگ‌های پاییزی تقریباً ناپدید می‌شود و فقط وقتی پرواز می‌کند لو می‌رود.'}
+  seasons:['autumn'], time:'any', habitat:'سایه‌ی خنک درختان در پاییز', fact:'رنگ خاکی‌اش استتارش می‌کند؛ در سایه‌ی برگ‌های پاییزی تقریباً ناپدید می‌شود و فقط وقتی پرواز می‌کند لو می‌رود.'},
+ {id:'peacock', name:'پروانه‌ی چشم‌طاووسی', latin:'Aglais io', rarity:'rare', colors:['#c0392b','#7a2a1e'], size:1.05,
+  seasons:['spring','summer'], time:'day', habitat:'گل‌های شهددار و باغ‌های آفتابی', fact:'روی هر بالش یک چشم درشت طاووسی دارد؛ وقتی بال می‌گشاید، پرنده‌ها فکر می‌کنند با یک جغد طرف‌اند و پا پس می‌کشند.'},
+ {id:'red-admiral', name:'دریاسالار سرخ', latin:'Vanessa atalanta', rarity:'uncommon', colors:['#8c2f36','#2c1e2e'], size:1,
+  seasons:['summer','autumn'], time:'day', habitat:'میوه‌های رسیده و گل‌های پاییزی', fact:'عاشق میوه‌های رسیده و شیره‌ی درخت‌هاست؛ در پاییز گاهی ده‌ها دریاسالار دور یک درخت میوه جمع می‌شوند.'},
+ {id:'clouded-yellow', name:'ابری زرد', latin:'Colias croceus', rarity:'common', colors:['#ffd94d','#e08a2d'], size:.95,
+  seasons:['spring','summer','autumn'], time:'day', habitat:'مزرعه‌های شبدر و گل‌های زرد', fact:'نسل‌هایش پشت سر هم می‌آیند و خواب زمستانی طولانی ندارد؛ در روزهای آفتابی سال تقریباً همیشه یک ابری زرد در پرواز است.'},
+ {id:'comma', name:'پروانه‌ی ویرگولی', latin:'Polygonia c-album', rarity:'uncommon', colors:['#d97e2e','#6e3a14'], size:1,
+  seasons:['spring','autumn'], time:'day', habitat:'لبه‌ی باغ و سایه‌روشن درختان', fact:'زیر بالش یک علامت سفید کوچک شبیه ویرگول دارد که اسمش از همان آمده؛ وقتی بال می‌بندد عین یک برگ خشک می‌شود.'},
+ {id:'silver-fritillary', name:'صدفی نقره‌فام', latin:'Argynnis paphia', rarity:'rare', colors:['#e8823a','#8c4a22'], size:1.15,
+  seasons:['summer'], time:'day', habitat:'سایه‌روشن جنگل‌های بلوط', fact:'زیر بال‌هایش رگه‌های نقره‌ای براق دارد؛ وقتی آفتاب از لابه‌لای برگ‌ها می‌تابد، مثل آینه برق می‌زند.'},
+ {id:'hummingbird-moth', name:'شاپرک مرغ‌مگس‌خوار', latin:'Macroglossum stellatarum', rarity:'rare', colors:['#a8703a','#4e3018'], size:.85,
+  seasons:['spring','summer'], time:'dusk', habitat:'گل‌های لوله‌ای غروب', fact:'مثل مرغ مگس‌خوار در هوا معلق می‌ماند و با خرطوم بلندش شهد می‌مکد؛ خیلی‌ها اول فکر می‌کنند پرنده است، نه پروانه.'},
+ {id:'winter-moth', name:'شاپرک برفی', latin:'Operophtera brumata', rarity:'uncommon', colors:['#b8b0a4','#5f574c'], size:.9,
+  seasons:['autumn','winter'], time:'night', habitat:'شاخه‌های لخت درختان در شب‌های سرد', fact:'از معدود پروانه‌هایی است که وسط پاییز و زمستان پرواز می‌کند؛ نرهایش شب‌های سرد سال دنبال جفت می‌گردند.'},
+ {id:'mountain-white', name:'سفید کوهستان', latin:'Pontia callidice', rarity:'legendary', colors:['#ffffff','#c3cede'], size:1, glow:true,
+  seasons:['winter','spring'], time:'day', habitat:'هوای پاک و آفتاب سرد زمستان', fact:'افسانه‌ی باغ می‌گوید فقط در سردترین روزهای آفتابی دیده می‌شود؛ بال‌های سفیدش روی برف برق می‌زند و پیدا کردنش کار هر کسی نیست.'}
 ];
 const RARITY = {common:{label:'رایج',cls:'common',w:10}, uncommon:{label:'نسبتاً کمیاب',cls:'uncommon',w:5.5}, rare:{label:'کمیاب',cls:'rare',w:2.6}, legendary:{label:'افسانه‌ای',cls:'legendary',w:1}};
 const COATS = [
@@ -982,8 +1057,8 @@ function weightedSpecies(preferUndiscovered=false){
   for(let i=0;i<SPECIES.length;i++){ r-=ws[i]; if(r<=0) return SPECIES[i]; }
   return SPECIES[0];
 }
-function spawnButterfly(preferUndiscovered=false){
-  const sp=weightedSpecies(preferUndiscovered);
+function spawnButterfly(preferUndiscovered=false, forcedSp=null){
+  const sp=forcedSp||weightedSpecies(preferUndiscovered);
   const {w:W,h:H,skyTop}=ground;
   const el=document.createElement('button');
   const width=Math.min(W<=560?53:67,H*.14)*(sp.size||1), height=width*92/120;
@@ -1097,7 +1172,7 @@ function observeButterfly(b){
     S.discovered[sp.id]=Date.now();
     bumpQuest('discover',1);
     addSparkles(15);
-    if(Object.keys(S.discovered).length>=12) celebrateComplete();
+    if(Object.keys(S.discovered).length>=SPECIES.length) celebrateComplete();
   }
   bumpQuest('observe',1);
   const dir=b.x<scene.clientWidth/2?1:-1;
@@ -1109,18 +1184,34 @@ function observeButterfly(b){
   refreshHUD(); renderGuide(); save();
 }
 const CALL_COST=50;
+function callCandidates(){
+  return SPECIES.filter(sp=>!S.discovered[sp.id]);
+}
+function callPreview(){
+  const left=callCandidates();
+  if(!left.length) return null;
+  const seasonal=left.filter(sp=>sp.seasons.includes(S.season));
+  return pick(seasonal.length?seasonal:left);
+}
 function callButterfly(){
+  const missing=callCandidates().length;
+  if(!missing){ toast('همه‌ی گونه‌ها رو کشف کردی — صدا زدن فقط برای مهمونی بیشتره'); }
   if((S.sparkles||0)<CALL_COST){ toast('برای صدا زدن پروانه ۵۰ جرقه لازم داری — '+toFa(CALL_COST-(S.sparkles||0))+' تا کم داری'); chime([392,330],.1); return; }
   S.sparkles-=CALL_COST; refreshHUD(); save();
-  const b=spawnButterfly(true);
+  const sp=callPreview();
+  const b=sp?spawnButterfly(false,sp):spawnButterfly(true);
   if(!b){ S.sparkles+=CALL_COST; refreshHUD(); save(); toast('باغ الان شلوغه؛ یه لحظه صبر کن'); return; }
-  toast('یه پروانه داره میاد…');
+  b.fromCall=true;
+  /* summoned visitor arrives with a beacon so the payoff is visible */
+  beaconAt(ground.w/2, ground.skyTop+70, b.sp.colors);
+  toast(sp?(S.discovered[sp.id]?'«'+sp.name+'» دوباره سر زد — ۵۰ جرقه خرج شد':'«'+sp.name+'» داره میاد… لمسش کن تا ثبت بشه'):'یه پروانه داره میاد…');
   chime([784,988,1175],.12);
+  setTimeout(()=>{ if(butterflies.includes(b)) bumpBeacon(b); },900);
 }
 $('btnCall').addEventListener('click',callButterfly);
 function celebrateComplete(){
   chime([659,784,988,1319,1568],.15);
-  toast('همه‌ی ۱۲ گونه رو کشف کردی! باغ مال توئه');
+  toast('همه‌ی '+toFa(SPECIES.length)+' گونه رو کشف کردی! باغ مال توئه');
   for(const p of plots) burst(p.x,p.top+12,5,['#ffd76e','#ffb84d','#fff3c4']);
   const cx=innerWidth/2;
   setTimeout(()=>burst(cx,innerHeight*.3,26,['#ffd76e','#ff9ec4','#fff3c4']),350);
@@ -1338,12 +1429,17 @@ function addSparkles(n){
 }
 function refreshHUD(){
   const found=Object.keys(S.discovered||{}).length;
-  $('chipSpecies').textContent=toFa(found)+'/'+toFa(12);
+  $('chipSpecies').textContent=toFa(found)+'/'+toFa(SPECIES.length);
   $('chipSparkles').textContent=toFa(S.sparkles||0);
   $('chipStreak').textContent=toFa(S.streak||1);
-  $('guideSub').textContent = found>=12 ? 'آفرین! همه‌ی گونه‌ها رو پیدا کردی — باغ مال توئه' : `پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه — تا حالا ${toFa(found)} از ۱۲ تا`;
-  $('chipSpecies').parentElement.classList.toggle('done',found>=12);
+  $('guideSub').textContent = found>=SPECIES.length ? 'آفرین! همه‌ی گونه‌ها رو پیدا کردی — باغ مال توئه' : `پروانه‌ای رو توی باغ ببین و لمس کن تا کشف بشه — تا حالا ${toFa(found)} از ${toFa(SPECIES.length)} تا`;
+  $('chipSpecies').parentElement.classList.toggle('done',found>=SPECIES.length);
   const cb=$('btnCall'); if(cb) cb.classList.toggle('cant',(S.sparkles||0)<CALL_COST);
+  const hint=$('callHint');
+  if(hint){
+    const missing=callCandidates().length;
+    hint.textContent = missing ? `${toFa(missing)} گونه‌ی ناشناخته مونده — صدا زدن، یکی از همون‌ها رو به باغ میاره` : 'کالکشنت کامله؛ صدا زدن فقط مهمون تازه برای باغ میاره';
+  }
 }
 function scheduleSparkle(){
   setTimeout(()=>{
@@ -1429,7 +1525,7 @@ function renderGuide(){
 function openSpecies(sp,isNew){
   $('spBigFly').innerHTML=bflySVG(sp,150,116);
   $('spNewBadge').style.display=isNew?'block':'none';
-  if(isNew) $('spNewBadge').firstElementChild.textContent=Object.keys(S.discovered||{}).length>=12?'دوازدهمین گونه! کالکشن کامل شد':'گونه‌ی تازه کشف شد!';
+  if(isNew) $('spNewBadge').firstElementChild.textContent=Object.keys(S.discovered||{}).length>=SPECIES.length?'آخرین گونه! کالکشن کامل شد':'گونه‌ی تازه کشف شد!';
   $('spName').textContent=sp.name;
   $('spLatin').textContent=sp.latin;
   const b=$('spBadge'); b.textContent=RARITY[sp.rarity].label; b.className='badge '+RARITY[sp.rarity].cls;
@@ -1487,6 +1583,20 @@ scene.addEventListener('pointerdown', e=>{
 });
 
 /* ============ particles ============ */
+function beaconAt(x,y,colors){
+  burst(x,y,22,colors&&colors.length?colors:['#ffd76e','#ff9ec4']);
+  const ring=document.createElement('div'); ring.className='beacon-ring';
+  ring.style.cssText=`left:${x}px;top:${y}px`;
+  scene.appendChild(ring); setTimeout(()=>ring.remove(),1600);
+}
+function bumpBeacon(b){
+  if(!butterflies.includes(b)||!b.el) return;
+  b.el.animate(
+    [{transform:b.el.style.transform+' scale(1)'},{transform:b.el.style.transform+' scale(1.25)'},{transform:b.el.style.transform+' scale(1)'}],
+    {duration:650,easing:'ease-in-out',iterations:2});
+  const r=b.el.getBoundingClientRect(), sr=scene.getBoundingClientRect();
+  beaconAt(r.left-sr.left+r.width/2, r.top-sr.top+r.height/2, b.sp.colors);
+}
 function burst(x,y,n,colors){
   for(let i=0;i<n;i++){
     const s=document.createElement('div'); s.className='burst-p';
@@ -1626,7 +1736,7 @@ $('btnZen').addEventListener('click',enterZen);
 $('btnZenExit').addEventListener('click',exitZen);
 
 /* ============ sheets / nav ============ */
-const sheets={cat:$('sheetCat'),guide:$('sheetGuide'),quests:$('sheetQuests')};
+const sheets={cat:$('sheetCat'),guide:$('sheetGuide'),quests:$('sheetQuests'),art:$('sheetArt')};
 let lastFocus=null;
 function focusablesIn(el){return [...el.querySelectorAll('button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(n=>n.getClientRects().length);}
 function openDialogFocus(container){
@@ -1653,16 +1763,18 @@ function closeSpecies(){
 function openSheet(name){
   closeSheets(false);
   sheets[name].classList.add('show');
-  const map={cat:'navCat',guide:'navGuide',quests:'navQuests'};
+  const map={cat:'navCat',guide:'navGuide',quests:'navQuests',art:'navArt'};
   $(map[name]).classList.add('active');
   if(name==='cat'){ renderStats(); }
-  if(name==='guide'){ renderGuide(); }
+  if(name==='guide'){ renderGuide(); refreshHUD(); }
   if(name==='quests'){ renderQuests(); }
+  if(name==='art'){ renderWallpaperSheet(); }
   openDialogFocus(sheets[name]);
 }
 $('navGarden').addEventListener('click',closeSheets);
 $('navGuide').addEventListener('click',()=>openSheet('guide'));
 $('navQuests').addEventListener('click',()=>openSheet('quests'));
+$('navArt').addEventListener('click',()=>openSheet('art'));
 $('navCat').addEventListener('click',()=>openSheet('cat'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
 /* drag the grab handle down to dismiss a sheet */
@@ -1746,6 +1858,281 @@ $('inCatName').addEventListener('input',e=>{
   S.catName=e.target.value.trim()||'پنبه'; updateCatLabel(); save();
 });
 $('inCatName').addEventListener('change',()=>{ toast('سلام '+S.catName+'!'); });
+
+/* ============ wallpaper studio (4K export) ============ */
+const WP_W=3840, WP_H=2160, WP_PW=2160, WP_PH=3840;
+const WP_MODES={
+  garden:{label:'باغِ من', desc:'باغ همین لحظه‌ات: فصل، حال‌وهوا و گل‌هایی که کاشتی'},
+  night:{label:'شب مهتابی', desc:'آسمان پرستاره، شاپرک ماه و گربه‌ی خواب‌آلود'},
+  dusk:{label:'غروب فیروزه‌ای', desc:'غروب نارنجی و پروانه‌ی فیروزه‌ای افسانه‌ای'},
+  collection:{label:'کالکشن گونه‌ها', desc:'همه‌ی گونه‌هایی که تا حالا کشف کردی، روی یک قاب'}
+};
+let wpTheme='garden', wpOrient='landscape';
+function wpSize(){ return wpOrient==='landscape'?[WP_W,WP_H]:[WP_PW,WP_PH]; }
+const wpCache={svg:{},img:{}};
+function wpCssVars(mode,season){
+  const base=S.mode==='night'
+    ?{'--hf1':'#566768','--hf2':'#475a5d','--hm1':'#415752','--hm2':'#334943','--hn1':'#344b42','--hn2':'#223a34','--trail-light':'#69726b','--trail-shadow':'#47564e','--meadow-grass':'#597263','--plot-stem':'#546b5a','--plot-leaf':'#739079'}
+    :S.mode==='dusk'
+    ?{'--hf1':'#899080','--hf2':'#74786a','--hm1':'#697a65','--hm2':'#516454','--hn1':'#53694c','--hn2':'#354b3e','--trail-light':'#aa8d7a','--trail-shadow':'#776863','--meadow-grass':'#96a980','--plot-stem':'#526940','--plot-leaf':'#70884c'}
+    :S.season==='summer'
+    ?{'--hf1':'#aeb78a','--hf2':'#93a277','--hm1':'#909d69','--hm2':'#78874d','--hn1':'#849054','--hn2':'#4f6439','--trail-light':'#cbb393','--trail-shadow':'#9b866c','--meadow-grass':'#a6b388','--plot-stem':'#526940','--plot-leaf':'#70884c'}
+    :S.season==='autumn'
+    ?{'--hf1':'#b8a380','--hf2':'#a18b63','--hm1':'#a38d61','--hm2':'#866e4a','--hn1':'#958354','--hn2':'#645737','--trail-light':'#ceaa7e','--trail-shadow':'#967755','--meadow-grass':'#bdac68','--plot-stem':'#626638','--plot-leaf':'#8d8952'}
+    :S.season==='winter'
+    ?{'--hf1':'#d8e2df','--hf2':'#bdccca','--hm1':'#e0e7e2','--hm2':'#becdc8','--hn1':'#e3eae5','--hn2':'#aabfb8','--trail-light':'#d2d4c8','--trail-shadow':'#a8b1a9','--meadow-grass':'#8ba498','--plot-stem':'#526b61','--plot-leaf':'#7d9b84'}
+    :{'--hf1':'#a4b497','--hf2':'#889c79','--hm1':'#889e75','--hm2':'#68835d','--hn1':'#6e8853','--hn2':'#405e38','--trail-light':'#cbb393','--trail-shadow':'#9b866c','--meadow-grass':'#a6b388','--plot-stem':'#526940','--plot-leaf':'#70884c'};
+  const vars=Object.assign({},base,{
+    '--fur':document.documentElement.style.getPropertyValue('--fur')||'#c88448',
+    '--fur2':document.documentElement.style.getPropertyValue('--fur2')||'#dea468',
+    '--belly':document.documentElement.style.getPropertyValue('--belly')||'#f4dec0',
+    '--stripe':document.documentElement.style.getPropertyValue('--stripe')||'#8c4c2c'
+  });
+  return vars;
+}
+function wpSvgWithVars(svg,vars){
+  return svg.replace(/var\((--[a-z0-9-]+)\)/gi,(m,k)=>vars[k]||m);
+}
+function loadImg(src){
+  if(wpCache.img[src]) return Promise.resolve(wpCache.img[src]);
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{ wpCache.img[src]=img; resolve(img); };
+    img.onerror=reject;
+    img.src=src;
+  });
+}
+function svgImg(svg,W,H){
+  const key=W+'x'+H+':'+svg.length+':'+svg.slice(0,80);
+  if(wpCache.svg[key]) return Promise.resolve(wpCache.svg[key]);
+  return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)).then(img=>{ wpCache.svg[key]=img; return img; });
+}
+function drawButterflyShape(ctx,sp,cx,cy,size,angle,vars,alpha){
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(angle||0); ctx.globalAlpha=alpha==null?1:alpha;
+  const hgt=size*46/60;
+  const left=new Path2D(`M60 49 C60 49 44 52 20 38 C4 28 -2 12 8 6 C18 -1 40 16 60 36 Z M60 49 C60 49 44 48 20 56 C4 62 2 76 16 80 C32 84 48 66 60 60 Z`);
+  const right=new Path2D(`M60 49 C60 49 76 52 100 38 C116 28 122 12 112 6 C102 -1 80 16 60 36 Z M60 49 C60 49 76 48 100 56 C116 62 118 76 104 80 C88 84 72 66 60 60 Z`);
+  const c1=sp.colors[0], c2=sp.colors[1];
+  const g=ctx.createLinearGradient(-50,-40,10,30); g.addColorStop(0,c1); g.addColorStop(1,c2);
+  ctx.fillStyle=g; ctx.fill(left); ctx.fill(right);
+  ctx.strokeStyle='rgba(60,40,30,.55)'; ctx.lineWidth=Math.max(1.5,size*.03); ctx.stroke(left); ctx.stroke(right);
+  ctx.fillStyle='#302b25';
+  ctx.beginPath(); ctx.ellipse(0,4,size*.055,hgt*.28,0,0,Math.PI*2); ctx.fill();
+  ctx.fillRect(-size*.012,-hgt*.3,size*.024,hgt*.24);
+  ctx.restore();
+}
+function drawCatShape(ctx,cx,baseY,size,vars){
+  ctx.save(); ctx.translate(cx,baseY); ctx.scale(size/280,-size/280);
+  ctx.fillStyle=vars['--fur']||'#c88448';
+  ctx.beginPath(); ctx.ellipse(-40,-58,72,44,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(5,-118,50,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=vars['--fur2']||'#dea468';
+  ctx.beginPath(); ctx.moveTo(-32,-146); ctx.lineTo(-40,-186); ctx.lineTo(-10,-158); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(38,-148); ctx.lineTo(50,-186); ctx.lineTo(18,-156); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#3a2a4a';
+  ctx.beginPath(); ctx.ellipse(-12,-118,6.5,9,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(22,-118,6.5,9,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.arc(-10,-121,2.2,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(24,-121,2.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#e7548c';
+  ctx.beginPath(); ctx.moveTo(0,-106); ctx.lineTo(7,-106); ctx.lineTo(3.5,-100); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=vars['--stripe']||'#8c4c2c'; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-48,-58); ctx.quadraticCurveTo(-92,-66,-100,-108); ctx.stroke();
+  ctx.restore();
+}
+function wpSky(ctx,W,H,mode){
+  let sky;
+  if(mode==='night') sky=['#0d1330','#1c2c58','#3b4a6b'];
+  else if(mode==='dusk') sky=['#3a3a6e','#a05a7d','#f2996a'];
+  else if(S.season==='summer') sky=['#7fb8dd','#cfe8f2','#f2ecd8'];
+  else if(S.season==='autumn') sky=['#93a8b5','#d9cdb2','#eed9bd'];
+  else if(S.season==='winter') sky=['#9db4c6','#dfe7ea','#f4f6f3'];
+  else sky=['#9dc0cf','#d7e2d2','#dfe3c2'];
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,sky[0]); g.addColorStop(.55,sky[1]); g.addColorStop(1,sky[2]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function wpStarsMoon(ctx,W,H,mode){
+  if(mode==='day') return;
+  let seed=4242;
+  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const n=mode==='night'?260:60;
+  for(let i=0;i<n;i++){
+    const x=rng()*W, y=rng()*H*.5, r=(mode==='night'?2:1.4)+rng()*3.4;
+    ctx.globalAlpha=.35+rng()*.6; ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(mode==='dusk'){
+    const sy=H*.42;
+    const g=ctx.createRadialGradient(W*.14,sy,10,W*.14,sy,W*.10);
+    g.addColorStop(0,'rgba(255,236,190,.95)'); g.addColorStop(.4,'rgba(255,170,100,.75)'); g.addColorStop(1,'rgba(255,150,90,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(W*.14,sy,W*.10,0,Math.PI*2); ctx.fill();
+  } else if(mode!=='day'){
+    const mx=W*.82,my=H*.16,mr=W*.028;
+    ctx.fillStyle='#f4f1ff'; ctx.beginPath(); ctx.arc(mx,my,mr,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(190,180,230,.5)';
+    ctx.beginPath(); ctx.arc(mx-mr*.35,my-mr*.2,mr*.22,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx+mr*.25,my+mr*.3,mr*.15,0,Math.PI*2); ctx.fill();
+  }
+}
+function wpHills(ctx,W,H,mode,tone){
+  const hills=mode==='night'
+    ?['#2c3a55','#223047','#1a2539']
+    :mode==='dusk'
+    ?['#6b5570','#54455f','#40364c']
+    :S.season==='summer'?['#93a86f','#7d9460','#5f7550']
+    :S.season==='autumn'?['#a8946f','#8a7452','#66553c']
+    :S.season==='winter'?['#c3d2d2','#aebfbf','#93a5a5']
+    :['#8fa076','#74875f','#55694a'];
+  ctx.fillStyle=hills[0];
+  ctx.beginPath(); ctx.moveTo(0,H*.78);
+  ctx.quadraticCurveTo(W*.3,H*.66,W*.55,H*.76); ctx.quadraticCurveTo(W*.8,H*.84,W,H*.72);
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=hills[2];
+  ctx.beginPath(); ctx.moveTo(0,H*.88);
+  ctx.quadraticCurveTo(W*.35,H*.80,W*.6,H*.88); ctx.quadraticCurveTo(W*.82,H*.94,W,H*.86);
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+}
+function wpFlowers(ctx,W,H,themeSeed){
+  let seed=themeSeed||991;
+  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const palettes=SEASONS[S.season].flowers;
+  const n=Math.round(W/70);
+  for(let i=0;i<n;i++){
+    const x=rng()*W, y=H*(.82+rng()*.14), s=(W/3840)*(26+rng()*44);
+    const [c1,c2]=palettes[Math.floor(rng()*palettes.length)];
+    ctx.strokeStyle='rgba(60,110,60,.8)'; ctx.lineWidth=Math.max(3,s*.09);
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+s*.08,y-s*1.4); ctx.stroke();
+    for(let p=0;p<6;p++){
+      const a=p*Math.PI/3+rng()*.3;
+      ctx.fillStyle=p%2?c2:c1;
+      ctx.beginPath(); ctx.ellipse(x+Math.cos(a)*s*.22,y-s*1.4+Math.sin(a)*s*.22,s*.22,s*.14,a,0,Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle='#f6c453'; ctx.beginPath(); ctx.arc(x,y-s*1.4,s*.13,0,Math.PI*2); ctx.fill();
+  }
+}
+function wpButterflies(ctx,W,H,list,vars){
+  for(const it of list){
+    const bounce=it.seed?Math.sin(it.seed)*8:0;
+    drawButterflyShape(ctx,it.sp,it.x,it.y+bounce,it.size,it.angle||0,vars,1);
+  }
+}
+async function renderWallpaper(W,H,theme,forPreview){
+  const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const vars=wpCssVars();
+  const effMode = theme==='night'?'night':theme==='dusk'?'dusk':S.mode;
+  wpSky(ctx,W,H,effMode);
+  wpStarsMoon(ctx,W,H,effMode);
+  /* sun glow (day/dusk) */
+  if(effMode!=='night'){
+    const sx=W*.12, sy=effMode==='dusk'?H*.44:H*.14;
+    const g=ctx.createRadialGradient(sx,sy,10,sx,sy,W*.07);
+    g.addColorStop(0,effMode==='dusk'?'rgba(255,220,160,.95)':'rgba(255,244,200,.95)');
+    g.addColorStop(1,'rgba(255,200,120,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(sx,sy,W*.07,0,Math.PI*2); ctx.fill();
+  }
+  wpHills(ctx,W,H,effMode);
+  /* clouds */
+  let seed=777;
+  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  ctx.fillStyle=effMode==='night'?'rgba(255,255,255,.14)':'rgba(255,255,255,.8)';
+  for(let i=0;i<7;i++){
+    const x=rng()*W, y=H*(.06+rng()*.2), w=W*(.06+rng()*.09);
+    ctx.beginPath(); ctx.ellipse(x,y,w,w*.32,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x-w*.3,y+w*.06,w*.55,w*.24,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x+w*.35,y+w*.08,w*.45,w*.2,0,0,Math.PI*2); ctx.fill();
+  }
+  wpFlowers(ctx,W,H,theme==='collection'?5150:991);
+  /* butterfly casting per theme */
+  const cast=[];
+  if(theme==='collection'){
+    const known=SPECIES.filter(sp=>S.discovered[sp.id]);
+    const list=known.length?known:SPECIES.slice(0,8);
+    const cols=Math.ceil(Math.sqrt(list.length*(W/H)));
+    const rows=Math.ceil(list.length/cols);
+    list.forEach((sp,i)=>{
+      const cx=(i%cols+.5)/cols, cy=.30+Math.floor(i/cols+.5)/Math.max(rows,1)*.34;
+      cast.push({sp,x:cx*W,y:cy*H,size:W*.035*(sp.size||1),angle:(i%2?-.12:.12),seed:i});
+    });
+  } else {
+    const pool=theme==='night'
+      ?SPECIES.filter(sp=>sp.time==='night'||sp.time==='any')
+      :theme==='dusk'
+      ?SPECIES.filter(sp=>sp.time==='dusk'||sp.time==='any'||sp.id==='turquoise')
+      :SPECIES.filter(sp=>sp.seasons.includes(S.season)).slice(0,10);
+    const list=(pool.length?pool:SPECIES).slice(0,9);
+    list.forEach((sp,i)=>{
+      cast.push({sp,x:W*(.12+.76*((i*.37)%1)),y:H*(.2+.4*((i*.53)%1)),size:W*.03*(sp.size||1),angle:(i%3-1)*.18,seed:i*1.7});
+    });
+  }
+  wpButterflies(ctx,W,H,cast,vars);
+  /* the user's cat, sitting on the hill */
+  const catSize=W*.11;
+  drawCatShape(ctx,W*.5,H*.97,catSize,vars);
+  /* signature */
+  ctx.fillStyle=effMode==='night'?'rgba(255,255,255,.75)':'rgba(61,44,83,.75)';
+  ctx.font=`700 ${Math.round(W*.016)}px Vazirmatn, Tahoma, sans-serif`;
+  ctx.textAlign='center'; ctx.direction='rtl';
+  const label=theme==='collection'?'کالکشن پروانه‌های من — '+toFa(Object.keys(S.discovered).length)+' از '+toFa(SPECIES.length):S.catName+' و باغ پروانه‌ها';
+  ctx.fillText(label,W/2,H*.965);
+  if(forPreview) return canvas.toDataURL('image/jpeg',.82);
+  return new Promise(res=>canvas.toBlob(res,'image/png'));
+}
+function renderWallpaperSheet(){
+  const box=$('wpThemes'); box.innerHTML='';
+  Object.entries(WP_MODES).forEach(([key,m])=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='wp-theme'+(key===wpTheme?' sel':'');
+    b.textContent=m.label; b.title=m.desc;
+    b.addEventListener('click',()=>{ wpTheme=key; renderWallpaperSheet(); });
+    box.appendChild(b);
+  });
+  document.querySelectorAll('#wpOrients button').forEach(b=>{
+    b.classList.toggle('sel',b.dataset.orient===wpOrient);
+  });
+  const [W,H]=wpSize();
+  $('wpPreview').alt='در حال ساخت پیش‌نمایش…';
+  renderWallpaper(Math.round(W/4),Math.round(H/4),wpTheme,true).then(url=>{
+    $('wpPreview').src=url; $('wpPreview').alt='پیش‌نمایش والپیپر '+WP_MODES[wpTheme].label;
+  });
+}
+document.querySelectorAll('#wpOrients button').forEach(b=>{
+  b.addEventListener('click',()=>{ wpOrient=b.dataset.orient; renderWallpaperSheet(); });
+});
+$('wpDownload').addEventListener('click',async()=>{
+  const btn=$('wpDownload'); btn.disabled=true; btn.textContent='در حال ساخت…';
+  try{
+    const [W,H]=wpSize();
+    const blob=await renderWallpaper(W,H,wpTheme,false);
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=`butterfly-garden-${wpTheme}-${W}x${H}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),8000);
+    addSparkles(5); save();
+    toast('والپیپر 4K دانلود شد — ۵ جرقه هم هدیه گرفتی');
+    chime([659,784,988,1319],.14);
+  }catch(e){ toast('ساخت والپیپر نشد؛ دوباره تلاش کن'); }
+  btn.disabled=false; btn.textContent='دانلود والپیپر 4K';
+});
+$('wpShare').addEventListener('click',async()=>{
+  try{
+    const [W,H]=wpSize();
+    const blob=await renderWallpaper(W,H,wpTheme,false);
+    const file=new File([blob],`butterfly-garden-${W}x${H}.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'باغ پروانه‌ها'});
+    } else {
+      const url=URL.createObjectURL(blob);
+      window.open(url,'_blank');
+      setTimeout(()=>URL.revokeObjectURL(url),15000);
+      toast('مرورگرت اشتراک مستقیم نداره — تصویر توی تب جدید باز شد');
+    }
+  }catch(e){ /* user cancelled */ }
+});
 
 /* ============ toast ============ */
 const toastEl=$('toast'); let toastTimer=null;
