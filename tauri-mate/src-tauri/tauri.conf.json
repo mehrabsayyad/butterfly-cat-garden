@@ -23,7 +23,6 @@
         "skipTaskbar": true,
         "shadow": false,
         "resizable": false,
-        "movable": false,
         "focusable": false,
         "visible": false
       }
@@ -33,11 +32,6 @@
     }
   },
   "bundle": {
-    "active": false,
-    "targets": ["nsis"],
-    "shortcutName": "Butterfly Garden Mate",
-    "category": "Entertainment",
-    "shortDescription": "پروانه‌های باغ روی دسکتاپ ویندوز",
-    "publisher": "Butterfly Garden"
+    "active": false
   }
 }
