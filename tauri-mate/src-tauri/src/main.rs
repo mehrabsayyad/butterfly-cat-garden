@@ -117,13 +117,13 @@ fn import_collection(app: &AppHandle) {
 }
 
 fn show_about(app: &AppHandle) {
-    let n = app
-        .state::<State>()
-        .collection
-        .lock()
-        .ok()
-        .and_then(|g| g.as_ref().and_then(|d| d.get("species")).and_then(|s| s.as_array()).map(|a| a.len()))
-        .unwrap_or(0);
+    let n = {
+        let guard = app.state::<State>().collection.lock();
+        guard
+            .ok()
+            .and_then(|g| (*g).as_ref().and_then(|d| d.get("species")).and_then(|s| s.as_array()).map(|a| a.len()))
+            .unwrap_or(0)
+    };
     let _ = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Info)
         .set_title("Butterfly Garden Mate")

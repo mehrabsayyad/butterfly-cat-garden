@@ -12,10 +12,13 @@ jobs:
     name: Build exe (cargo, no bundler)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
+      - name: Generate Windows icon (icon.ico)
+        working-directory: tauri-mate
+        run: python scripts/make_icon.py
       - name: Build release exe
         working-directory: tauri-mate/src-tauri
         run: cargo build --release
