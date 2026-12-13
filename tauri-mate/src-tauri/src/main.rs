@@ -118,11 +118,16 @@ fn import_collection(app: &AppHandle) {
 
 fn show_about(app: &AppHandle) {
     let n = {
-        let guard = app.state::<State>().collection.lock();
-        guard
-            .ok()
-            .and_then(|g| (*g).as_ref().and_then(|d| d.get("species")).and_then(|s| s.as_array()).map(|a| a.len()))
-            .unwrap_or(0)
+        let state = app.state::<State>();
+        match state.collection.lock() {
+            Ok(g) => g
+                .as_ref()
+                .and_then(|d| d.get("species"))
+                .and_then(|s| s.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0),
+            Err(_) => 0,
+        }
     };
     let _ = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Info)
@@ -241,12 +246,13 @@ fn main() {
                     "show" => set_visible(app, true),
                     "hide" => set_visible(app, false),
                     "pause" => {
-                        let cur = app
-                            .state::<State>()
-                            .paused
-                            .lock()
-                            .map(|g| *g)
-                            .unwrap_or(false);
+                        let cur = {
+                            let st = app.state::<State>();
+                            match st.paused.lock() {
+                                Ok(g) => *g,
+                                Err(_) => false,
+                            }
+                        };
                         set_paused(app, !cur);
                     }
                     "spawn" => {
@@ -268,12 +274,13 @@ fn main() {
                     } = event
                     {
                         let app = tray.app_handle();
-                        let cur = app
-                            .state::<State>()
-                            .visible
-                            .lock()
-                            .map(|g| *g)
-                            .unwrap_or(true);
+                        let cur = {
+                            let st = app.state::<State>();
+                            match st.visible.lock() {
+                                Ok(g) => *g,
+                                Err(_) => true,
+                            }
+                        };
                         set_visible(app, !cur);
                     }
                 })
