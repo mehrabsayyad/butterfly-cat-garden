@@ -235,40 +235,33 @@ function applyCollection(data){
   syncPopulation();
 }
 
-/* click-through with hover hit-testing */
-async function setIgnore(v){
-  try{
-    const T=window.__TAURI__;
-    if(T&&T.window){
-      const win=T.window.getCurrentWindow();
-      await win.setIgnoreCursorEvents(!v);
-    }
-  }catch(e){}
-  document.body.style.cursor=v?'pointer':'default';
+/* Click-through is decided natively: Rust polls the cursor and only lets the
+   window take clicks while the pointer is over a butterfly. We just publish
+   where the butterflies currently are. */
+function reportHitboxes(){
+  const T=window.__TAURI__;
+  if(!T||!T.core||!T.core.invoke) return;
+  const pad=6;
+  const boxes=butterflies.map(b=>{
+    const w=Math.max(b.w*0.8,26), h=Math.max(b.h*0.8,22);
+    return [b.x-w/2-pad, b.y-h/2-pad, w+pad*2, h+pad*2];
+  });
+  T.core.invoke('set_hitboxes',{boxes}).catch(()=>{});
 }
-let interactive=false;
-function setInteractive(v){
-  if(interactive===v) return;
-  interactive=v;
-  setIgnore(v);
-}
-function hitTest(clientX,clientY){
+setInterval(reportHitboxes,120);
+
+addEventListener('pointerdown',e=>{
+  let hit=null;
   for(const b of butterflies){
     const br=b.el.getBoundingClientRect();
-    if(clientX>=br.left&&clientX<=br.right&&clientY>=br.top&&clientY<=br.bottom) return b;
+    if(e.clientX>=br.left&&e.clientX<=br.right&&e.clientY>=br.top&&e.clientY<=br.bottom){ hit=b; break; }
   }
-  return null;
-}
-addEventListener('pointermove',e=>{ setInteractive(!!hitTest(e.clientX,e.clientY)); });
-addEventListener('pointerdown',e=>{
-  const b=hitTest(e.clientX,e.clientY);
-  if(!b) return;
-  const dir=(b.x>=e.clientX)?1:-1;
-  b.flee=1; b.fx=dir*rand(.7,1.2); b.fy=-rand(.8,1.2);
-  b.state='fly'; b.el.classList.remove('perched'); b.timer=rand(5,10);
-  burst(b.x,b.y,8,['#ffd76e','#ff9ec4','#ffffff']);
+  if(!hit) return;
+  const dir=(hit.x>=e.clientX)?1:-1;
+  hit.flee=1; hit.fx=dir*rand(.7,1.2); hit.fy=-rand(.8,1.2);
+  hit.state='fly'; hit.el.classList.remove('perched'); hit.timer=rand(5,10);
+  burst(hit.x,hit.y,8,['#ffd76e','#ff9ec4','#ffffff']);
 });
-addEventListener('pointerleave',()=>setInteractive(false));
 addEventListener('resize',()=>{
   W=innerWidth; H=innerHeight;
   for(const b of butterflies){
