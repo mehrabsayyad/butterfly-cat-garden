@@ -164,6 +164,10 @@ fn apply_visible(app: &AppHandle, visible: bool) {
     set_flag(&state.visible, visible);
     if let Some(window) = app.get_webview_window("main") {
         if visible {
+            // Drop the layered/click-through style before showing; otherwise a
+            // hidden transparent WebView2 window can come back invisible. The
+            // cursor watcher re-applies click-through a moment later.
+            let _ = window.set_ignore_cursor_events(false);
             let _ = window.show();
         } else {
             let _ = window.hide();
@@ -273,8 +277,12 @@ fn start_cursor_watch(window: WebviewWindow<Wry>, boxes: HitBoxes) {
             Err(_) => continue,
         };
 
-        let x = cursor.x - f64::from(origin.x);
-        let y = cursor.y - f64::from(origin.y);
+        // The web layer reports hitboxes in CSS (logical) pixels, while the
+        // cursor and window origin are physical pixels. Convert to logical so
+        // hit-testing is correct on scaled displays (125%/150%/...).
+        let scale = window.scale_factor().unwrap_or(1.0);
+        let x = (cursor.x - f64::from(origin.x)) / scale;
+        let y = (cursor.y - f64::from(origin.y)) / scale;
         let want_ignore = !any_hit(&boxes, x, y);
 
         let target = window.clone();
@@ -430,8 +438,14 @@ fn main() {
                 let _ = window.set_position(tauri::PhysicalPosition::new(position.x, position.y));
                 let _ = window.set_size(tauri::PhysicalSize::new(size.width, size.height));
             }
-            let _ = window.set_ignore_cursor_events(true);
+            // Show the window FIRST, then make it click-through. On Windows
+            // `set_ignore_cursor_events(true)` adds WS_EX_LAYERED to the window.
+            // A layered window that is first shown while still hidden is never
+            // composed (tao never calls SetLayeredWindowAttributes), so the
+            // butterflies would never appear. Showing first and only then turning
+            // on click-through is the pattern that actually renders.
             let _ = window.show();
+            let _ = window.set_ignore_cursor_events(true);
 
             // Leak the tray handles so they live as long as the process. Without
             // this the icon is dropped here and silently disappears.
