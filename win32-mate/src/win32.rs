@@ -99,8 +99,11 @@ pub const NIF_TIP: u32 = 0x04;
 /* ---------------- menu ---------------- */
 
 pub const MF_STRING: u32 = 0x0000;
+pub const MF_POPUP: u32 = 0x0010;
 pub const MF_SEPARATOR: u32 = 0x0800;
 pub const MF_CHECKED: u32 = 0x0008;
+/// Never let a submenu that would not fit be dropped silently.
+pub const MF_HELP: u32 = 0x4000;
 pub const TPM_RIGHTBUTTON: u32 = 0x0002;
 pub const TPM_RETURNCMD: u32 = 0x0100;
 pub const TPM_NONOTIFY: u32 = 0x0080;

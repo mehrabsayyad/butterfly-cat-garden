@@ -22,8 +22,9 @@ const TIMER_ANIM: usize = 1;
 
 const ID_TOGGLE: usize = 100;
 const ID_PAUSE: usize = 101;
-const ID_SPAWN: usize = 102;
-const ID_QUIT: usize = 103;
+const ID_QUIT: usize = 102;
+/// Summon commands start here, one per species in the submenu.
+const ID_SUMMON_BASE: usize = 1000;
 
 #[derive(Clone, Copy)]
 struct Bounds {
@@ -64,6 +65,8 @@ struct Flyer {
     wing_speed: f32,
     bob: f32,
     size: f32,
+    /// Spawned because the user named it, so the population trim leaves it be.
+    summoned: bool,
 }
 
 pub struct Overlay {
@@ -300,38 +303,75 @@ impl Overlay {
         } else {
             self.allowed[fast_rand(self.allowed.len())].clone()
         };
-        let idx = match self.art_index(&id) {
+        self.spawn_of(&id);
+    }
+
+    /// Put one butterfly of a named species on screen.
+    ///
+    /// Summoned butterflies enter low and drift upward, which reads as arriving
+    /// rather than simply fading in, and are marked so the population trim
+    /// below never takes them away before the user has seen them.
+    fn spawn_of(&mut self, id: &str) {
+        let idx = match self.art_index(id) {
             Some(i) => i,
             None => return,
         };
 
-        let size_base = by_id(&id).map(|s| s.size).unwrap_or(1.0);
+        let size_base = by_id(id).map(|s| s.size).unwrap_or(1.0);
         // The overlay spans the whole desktop, so size against the panel width
-        // rather than assuming 1600 logical pixels.
+        // rather than assuming 1920 pixels.
         let unit = (self.width as f32 / 1920.0).clamp(0.75, 2.2);
         let w = 62.0 * size_base * unit;
 
-        let x = (w / 2.0 + 20.0) + fast_rand(1000) as f32 / 1000.0
-            * (self.width as f32 - w - 40.0).max(1.0);
-        let y = self.height as f32 * (0.15 + 0.4 * fast_rand(1000) as f32 / 1000.0);
+        let x = (w / 2.0 + 20.0)
+            + fast_rand(1000) as f32 / 1000.0 * (self.width as f32 - w - 40.0).max(1.0);
+        // Enter from the lower half and rise.
+        let y = self.height as f32 * (0.55 + 0.3 * fast_rand(1000) as f32 / 1000.0);
 
         self.flies.push(Flyer {
             art: idx,
-            species: id,
+            species: id.to_string(),
             x,
             y,
             vx: (fast_rand(80) as f32 - 40.0) * unit,
-            vy: (fast_rand(40) as f32 - 20.0) * unit,
+            vy: -60.0 * unit,
             wing_phase: fast_rand(97) as f32 / 97.0,
             wing_speed: 0.75 + 0.5 * fast_rand(60) as f32 / 60.0,
             bob: fast_rand(100) as f32 / 100.0 * std::f32::consts::TAU,
             size: w,
+            summoned: true,
         });
+    }
+
+/// Bring a named species in, and make the arrival unmistakable.
+    ///
+    /// Calling one that is already flying would otherwise look like nothing
+    /// happened at all, so an existing one is nudged into a fresh flight path
+    /// from below rather than a second identical butterfly being stacked on it.
+    pub fn summon(&mut self, id: &str) {
+        if self.hidden {
+            self.toggle_hidden();
+        }
+        self.paused = false;
+
+        if let Some(existing) = self.flies.iter_mut().find(|f| f.species == id) {
+            let (w, h) = (self.width as f32, self.height as f32);
+            existing.x = w / 2.0 + (fast_rand(200) as f32 - 100.0);
+            existing.y = h * 0.8;
+            existing.vy = -80.0;
+            existing.vx = (fast_rand(80) as f32 - 40.0);
+            existing.wing_phase = 0.0;
+            existing.summoned = true;
+            return;
+        }
+
+        self.spawn_of(id);
     }
 
     fn refresh_population(&mut self, drop_disallowed: bool) {
         if drop_disallowed && !self.allowed.is_empty() {
-            self.flies.retain(|f| self.allowed.iter().any(|id| id == &f.species));
+            self.flies
+                .retain(|f| f.summoned || self.allowed.iter().any(|id| id == &f.species));
         }
         let target = self.target_population();
         let mut guard = 0;
@@ -339,8 +379,14 @@ impl Overlay {
             self.spawn();
             guard += 1;
         }
+        // Trim a little over target, but never a butterfly the user asked for.
         while self.flies.len() > target + 3 {
-            self.flies.pop();
+            match self.flies.iter().rposition(|f| !f.summoned) {
+                Some(i) => {
+                    self.flies.remove(i);
+                }
+                None => break,
+            }
         }
     }
 
@@ -531,13 +577,27 @@ unsafe fn overlay_mut() -> Option<&'static mut Overlay> {
     }
 }
 
+/// Species ids to show in the summon submenu.
+///
+/// With an imported collection, only the species the user actually has — in
+/// their own collection order, which is the order they saw in the garden.
+/// Without one, everything, since the demo butterflies already roam and there
+/// is no reason to hide the rest.
+fn summon_ids(overlay: Option<&Overlay>) -> Vec<String> {
+    match overlay {
+        Some(o) if !o.allowed.is_empty() => o.allowed.clone(),
+        _ => SPECIES.iter().map(|s| s.id.to_string()).collect(),
+    }
+}
+
 unsafe fn show_menu(hwnd: HWND) {
     let menu = CreatePopupMenu();
     if menu.is_null() {
         return;
     }
 
-    let (paused, hidden) = match overlay_mut() {
+    let overlay = overlay_mut();
+    let (paused, hidden) = match overlay {
         Some(o) => (o.paused, o.hidden),
         None => (false, false),
     };
@@ -554,7 +614,36 @@ unsafe fn show_menu(hwnd: HWND) {
         ID_PAUSE,
         wide(if paused { "ادامه‌ی پرواز" } else { "مکث" }).as_ptr(),
     );
-    AppendMenuW(menu, MF_STRING, ID_SPAWN, wide("یک پروانه‌ی تازه").as_ptr());
+
+    // "Which one would you like?" as its own submenu, built from the
+    // collection rather than a fixed list.
+    let summon = CreatePopupMenu();
+    if !summon.is_null() {
+        let ids = summon_ids(overlay);
+        for (i, id) in ids.iter().enumerate() {
+            let name = by_id(id).map(|s| s.name).unwrap_or(id);
+            AppendMenuW(
+                summon,
+                MF_STRING,
+                ID_SUMMON_BASE + i,
+                wide(&format!("{name}  ·  {id}")).as_ptr(),
+            );
+        }
+        // MF_POPUP takes the submenu's handle in place of a command id; the
+        // menu system then owns and frees it with its parent.
+        AppendMenuW(
+            menu,
+            MF_POPUP | MF_STRING,
+            summon as usize,
+            wide(if ids.is_empty() {
+                "صدازدن پروانه…"
+            } else {
+                "صدازدن پروانه — کدوم؟"
+            })
+            .as_ptr(),
+        );
+    }
+
     AppendMenuW(menu, MF_SEPARATOR, 0, ptr::null());
     AppendMenuW(menu, MF_STRING, ID_QUIT, wide("خروج").as_ptr());
 
@@ -585,10 +674,19 @@ unsafe fn handle_command(id: usize) {
         Some(o) => o,
         None => return,
     };
+
+    if id >= ID_SUMMON_BASE {
+        // The menu was built from this same list a moment ago, so the index
+        // still addresses the species the user clicked.
+        if let Some(species) = summon_ids(Some(overlay)).get(id - ID_SUMMON_BASE) {
+            overlay.summon(species);
+        }
+        return;
+    }
+
     match id {
         ID_TOGGLE => overlay.toggle_hidden(),
         ID_PAUSE => overlay.paused = !overlay.paused,
-        ID_SPAWN => overlay.spawn(),
         ID_QUIT => PostQuitMessage(0),
         _ => {}
     }

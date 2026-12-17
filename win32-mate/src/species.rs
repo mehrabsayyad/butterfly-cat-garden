@@ -3,9 +3,7 @@
 
 pub struct Species {
     pub id: &'static str,
-    /// Shown nowhere yet; kept because it is the garden's own naming and the
-    /// tray tooltip is the natural place for it later.
-    #[allow(dead_code)]
+    /// The garden's own Persian name, shown in the summon menu.
     pub name: &'static str,
     pub size: f32,
 }
