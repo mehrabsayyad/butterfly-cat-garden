@@ -359,7 +359,7 @@ impl Overlay {
             existing.x = w / 2.0 + (fast_rand(200) as f32 - 100.0);
             existing.y = h * 0.8;
             existing.vy = -80.0;
-            existing.vx = (fast_rand(80) as f32 - 40.0);
+            existing.vx = fast_rand(80) as f32 - 40.0;
             existing.wing_phase = 0.0;
             existing.summoned = true;
             return;
@@ -619,7 +619,7 @@ unsafe fn show_menu(hwnd: HWND) {
     // collection rather than a fixed list.
     let summon = CreatePopupMenu();
     if !summon.is_null() {
-        let ids = summon_ids(overlay);
+        let ids = summon_ids(overlay.as_deref());
         for (i, id) in ids.iter().enumerate() {
             let name = by_id(id).map(|s| s.name).unwrap_or(id);
             AppendMenuW(
