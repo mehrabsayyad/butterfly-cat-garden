@@ -1,11 +1,9 @@
-name: Build Tauri desktop mate (Windows)
+name: Build Tauri desktop mate (Windows, superseded)
 
+# Superseded by build-win32-mate.yml, which needs no WebView and is the build
+# to download. Kept runnable by hand for reference on the Tauri approach.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tauri-mate/**'
-      - '.github/workflows/build-tauri-mate.yml'
 
 jobs:
   build:
