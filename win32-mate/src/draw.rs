@@ -363,7 +363,7 @@ fn body_matrix(scale: f32) -> Transform {
     }
 }
 
-fn solid(c: (u8, u8, u8), a: f32) -> Paint {
+fn solid(c: (u8, u8, u8), a: f32) -> Paint<'static> {
     let mut p = Paint::default();
     p.set_color(color(c, a));
     p.anti_alias = true;

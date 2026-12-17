@@ -31,6 +31,9 @@ pub type PCWSTR = *const u16;
 pub const TRUE: BOOL = 1;
 pub const FALSE: BOOL = 0;
 
+/// The first message identifier available to an application's own messages.
+pub const WM_APP: u32 = 0x8000;
+
 /* ---------------- messages ---------------- */
 
 pub const WM_DESTROY: u32 = 0x0002;

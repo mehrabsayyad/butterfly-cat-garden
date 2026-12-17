@@ -440,10 +440,12 @@ impl Overlay {
         unsafe {
             SetWindowPos(self.hwnd, HWND_TOPMOST, b.x, b.y, b.w, b.h, SWP_NOACTIVATE);
         }
-        if self.rebuild_surface(b.w as u32, b.h as u32).is_some() {
-            self.refresh_population(true);
-            self.tick(0.016);
-            self.present();
+        unsafe {
+            if self.rebuild_surface(b.w as u32, b.h as u32).is_some() {
+                self.refresh_population(true);
+                self.tick(0.016);
+                self.present();
+            }
         }
     }
 }
