@@ -598,7 +598,7 @@ unsafe fn show_menu(hwnd: HWND) {
 
     let overlay = overlay_mut();
     let (paused, hidden) = match overlay {
-        Some(o) => (o.paused, o.hidden),
+        Some(ref o) => (o.paused, o.hidden),
         None => (false, false),
     };
 
