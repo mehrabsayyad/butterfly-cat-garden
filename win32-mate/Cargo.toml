@@ -1,0 +1,21 @@
+[package]
+name = "butterfly-garden-mate-native"
+version = "1.0.0"
+description = "Desktop mate: garden butterflies fly over the Windows desktop (native Win32, no WebView)"
+authors = ["Butterfly Garden"]
+edition = "2021"
+
+[[bin]]
+name = "ButterflyGardenMate"
+path = "src/main.rs"
+
+[dependencies]
+tiny-skia = "0.11"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
