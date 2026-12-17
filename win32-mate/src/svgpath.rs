@@ -123,18 +123,18 @@ pub fn parse(d: &str) -> Option<Path> {
     let mut command: Option<u8> = None;
 
     loop {
-        // A new command letter, or a repeat of the previous one. A repeat of a
-        // move becomes a line, as the SVG spec requires.
+        // A new command letter, or a repeat of the previous one. A repeated
+        // move is treated as a line, per the SVG spec.
         if let Some(c) = sc.take_command() {
             command = Some(c);
         } else if !sc.at_number() {
             break;
-        } else if let Some(c) = command {
-            if c == b'M' {
-                command = Some(b'L');
-            } else if c == b'm' {
-                command = Some(b'l');
-            }
+        } else if let Some(prev) = command {
+            command = Some(match prev {
+                b'M' => b'L',
+                b'm' => b'l',
+                other => other,
+            });
         } else {
             return None;
         }

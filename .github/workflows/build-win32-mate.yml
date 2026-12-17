@@ -19,6 +19,9 @@ jobs:
       - name: Build release
         working-directory: win32-mate
         run: cargo build --release
+      - name: Verify the art actually renders
+        working-directory: win32-mate
+        run: .\target\release\ButterflyGardenMate.exe --selftest
       - name: Package
         working-directory: win32-mate
         shell: pwsh

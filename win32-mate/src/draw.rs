@@ -40,6 +40,11 @@ impl Art {
     pub fn aspect(&self) -> f32 {
         VIEW_H / VIEW_W
     }
+
+    /// The individual beat frames, for the render self-test.
+    pub fn frames(&self) -> &[Pixmap] {
+        &self.frames
+    }
 }
 
 /// (left squash, right squash) per frame of the beat.

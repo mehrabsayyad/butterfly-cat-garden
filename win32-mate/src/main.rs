@@ -28,6 +28,13 @@ mod win32;
 use std::path::PathBuf;
 
 fn main() {
+    // A headless check that the art actually renders. Building is not enough:
+    // a path-parsing slip would leave every butterfly invisible, which is the
+    // exact failure mode this build exists to rule out. CI runs this.
+    if std::env::args().any(|a| a == "--selftest") {
+        std::process::exit(selftest());
+    }
+
     // Keep to one running copy, or every launch stacks another click-through
     // full-screen layered window on top of the last.
     if already_running() {
@@ -41,6 +48,70 @@ fn main() {
         .unwrap_or_default();
 
     std::process::exit(overlay::run(ids));
+}
+
+/// Render every species and report how many opaque pixels each frame has.
+///
+/// Any species that renders empty means its art silently stopped working, so
+/// the process exits non-zero and the build fails instead of shipping an exe
+/// that draws nothing.
+fn selftest() -> i32 {
+    println!("rendering every species at 2x and counting drawn pixels");
+    let mut failures = 0;
+    let mut total_pixels = 0u64;
+
+    for sp in species::SPECIES {
+        match draw::render_art(sp.id, 2.0) {
+            Some(art) => {
+                let mut worst = u64::MAX;
+                let mut frames_drawn = 0;
+                for frame in art.frames() {
+                    let opaque = frame
+                        .data()
+                        .chunks_exact(4)
+                        .filter(|px| px[3] > 24)
+                        .count() as u64;
+                    total_pixels += opaque;
+                    worst = worst.min(opaque);
+                    if opaque > 0 {
+                        frames_drawn += 1;
+                    }
+                }
+                let frames = art.frames().len();
+                let ok = frames_drawn == frames && worst > 40;
+                println!(
+                    "  {:<20} frames={}/{} opaque_px_min={} => {}",
+                    sp.id,
+                    frames_drawn,
+                    frames,
+                    worst,
+                    if ok { "ok" } else { "EMPTY" }
+                );
+                if !ok {
+                    failures += 1;
+                }
+            }
+            None => {
+                println!("  {:<20} FAILED TO RENDER", sp.id);
+                failures += 1;
+            }
+        }
+    }
+
+    // Every frame must draw something, and the whole garden must be more than
+    // a few stray pixels.
+    if total_pixels < 10_000 {
+        println!("FAIL: only {total_pixels} opaque pixels across all species");
+        failures += 1;
+    }
+
+    if failures == 0 {
+        println!("selftest passed: {total_pixels} opaque pixels across all frames");
+        0
+    } else {
+        println!("selftest FAILED: {failures} species did not draw");
+        1
+    }
 }
 
 /// Respect a collection file passed on the command line, else look next to the

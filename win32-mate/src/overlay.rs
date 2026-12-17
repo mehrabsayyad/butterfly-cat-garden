@@ -234,7 +234,6 @@ impl Overlay {
                 *self.bits.add(i + 2) = r;
             }
 
-            let pt_dst = POINT { x: 0, y: 0 };
             let size = SIZE { cx: self.width as i32, cy: self.height as i32 };
             let pt_src = POINT { x: 0, y: 0 };
             let blend = BLENDFUNCTION {
@@ -246,7 +245,11 @@ impl Overlay {
             let info = UPDATELAYEREDWINDOWINFO {
                 cbSize: std::mem::size_of::<UPDATELAYEREDWINDOWINFO>() as u32,
                 hdcDst: ptr::null_mut(),
-                pptDst: &pt_dst,
+                // A non-null pptDst MOVES the window to that point. The window
+                // is positioned by CreateWindowEx and SetWindowPos instead, so
+                // pass null here or the overlay would jump to (0, 0) and sit
+                // misaligned on a multi-monitor desktop with a negative origin.
+                pptDst: ptr::null(),
                 psize: &size,
                 hdcSrc: self.mem_dc,
                 pptSrc: &pt_src,

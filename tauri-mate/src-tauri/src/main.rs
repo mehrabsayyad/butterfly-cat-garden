@@ -438,12 +438,10 @@ fn main() {
                 let _ = window.set_position(tauri::PhysicalPosition::new(position.x, position.y));
                 let _ = window.set_size(tauri::PhysicalSize::new(size.width, size.height));
             }
-            // Show the window FIRST, then make it click-through. On Windows
-            // `set_ignore_cursor_events(true)` adds WS_EX_LAYERED to the window.
-            // A layered window that is first shown while still hidden is never
-            // composed (tao never calls SetLayeredWindowAttributes), so the
-            // butterflies would never appear. Showing first and only then turning
-            // on click-through is the pattern that actually renders.
+            // Show the window first, then make it click-through. The order
+            // matters on Windows: `set_ignore_cursor_events(true)` adds
+            // WS_EX_LAYERED, and a layered window that is shown while already
+            // layered can come up uncomposed.
             let _ = window.show();
             let _ = window.set_ignore_cursor_events(true);
 
